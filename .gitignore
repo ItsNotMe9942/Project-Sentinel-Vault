@@ -1,0 +1,11 @@
+s# macOS junk
+.DS_Store
+
+# Secrets
+.env
+
+# Temporary/runtime files
+*.log
+
+# Downloaded AI models
+models/
