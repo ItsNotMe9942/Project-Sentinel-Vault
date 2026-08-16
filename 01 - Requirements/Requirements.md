@@ -1,10 +1,8 @@
-# Requirements
-
-## Project Sentinel
+# Project Sentinel Requirements
 
 ---
 
-# Purpose
+## Purpose
 
 This document defines what Project Sentinel must be capable of doing.
 
@@ -16,7 +14,7 @@ These requirements should remain stable even as the underlying hardware, AI mode
 
 ---
 
-# Version 1 Scope
+## Version 1 Scope
 
 Version 1 focuses on delivering a capable, local-first AI assistant that supports authorised penetration testing and cybersecurity learning.
 
@@ -26,7 +24,7 @@ The objective is to reduce workflow friction while improving methodology, docume
 
 ---
 
-# Capability 1 — Natural Conversation
+## Capability 1 — Natural Conversation
 
 Project Sentinel shall be capable of:
 
@@ -45,7 +43,7 @@ Project Sentinel shall be capable of:
 
 ---
 
-# Capability 2 — Knowledge Retrieval
+## Capability 2 — Knowledge Retrieval
 
 Project Sentinel shall be capable of retrieving relevant information from approved knowledge sources, including:
 
@@ -68,7 +66,7 @@ Knowledge should be retrieved according to the operator's current task rather th
 
 ---
 
-# Capability 3 — Session Awareness
+## Capability 3 — Session Awareness
 
 Project Sentinel shall maintain awareness of the current working session.
 
@@ -90,14 +88,16 @@ This includes:
     
 - operator reasoning;
     
-- pending questions.
+- pending questions;
+    
+- proposed next actions and their approval state.
     
 
 The objective is to minimise unnecessary repetition while preserving context throughout extended working sessions.
 
 ---
 
-# Capability 4 — Documentation
+## Capability 4 — Documentation
 
 Project Sentinel shall assist with documentation as part of the normal workflow.
 
@@ -122,7 +122,7 @@ Documentation should be treated as an integral part of the workflow rather than 
 
 ---
 
-# Capability 5 — Lab Awareness
+## Capability 5 — Lab Awareness
 
 Project Sentinel shall be capable of verifying that the laboratory environment is correctly configured.
 
@@ -149,7 +149,7 @@ Verification should remain read-only unless explicit permission has been granted
 
 ---
 
-# Capability 6 — Coaching
+## Capability 6 — Coaching
 
 Project Sentinel should act as a coach as well as an assistant.
 
@@ -176,7 +176,7 @@ The objective is to develop the operator rather than simply solve technical prob
 
 ---
 
-# Capability 7 — Workspace Assistance
+## Capability 7 — Workspace Assistance
 
 Project Sentinel should assist in organising the working environment.
 
@@ -199,7 +199,7 @@ Workspace management shall remain under operator control.
 
 ---
 
-# Capability 8 — Knowledge and Memory
+## Capability 8 — Knowledge and Memory
 
 Project Sentinel shall maintain multiple forms of knowledge and memory.
 
@@ -236,7 +236,7 @@ Language models, tools and implementations may evolve over time, but the accumul
 
 ---
 
-# Capability 9 — Safety
+## Capability 9 — Safety
 
 Project Sentinel shall operate according to a permission-driven architecture.
 
@@ -253,9 +253,11 @@ The assistant may:
 
 Potentially significant actions shall require appropriate policy checks and operator approval where applicable.
 
+Reasoning, planning and execution authority shall remain separable so that the reasoning model can be replaced without redefining Sentinel's policy or control boundaries.
+
 ---
 
-# Capability 10 — Extensibility
+## Capability 10 — Extensibility
 
 Project Sentinel shall be designed for long-term growth.
 
@@ -274,9 +276,11 @@ The architecture should support future domains including, but not limited to:
 
 Expansion should not require redesigning the core architecture.
 
+The system shall support deterministic, simulated or mock components where useful so that core control behaviour can be developed and tested independently of the final reasoning model or dedicated hardware.
+
 ---
 
-# Definition of Success
+## Definition of Success
 
 Project Sentinel succeeds when it helps the operator become a more capable penetration tester.
 
@@ -299,7 +303,7 @@ rather than increased automation.
 
 ---
 
-# Out of Scope (Version 1)
+## Out of Scope (Version 1)
 
 The following are intentionally excluded from Version 1:
 
@@ -320,10 +324,10 @@ These capabilities are excluded because they conflict with the principles define
 
 ---
 
-# Relationship to the Project
+## Relationship to the Project
 
 The [[Vision]] defines the principles that guide Project Sentinel.
 
 This document defines the capabilities required to realise those principles.
 
-The organisation and implementation of those capabilities are described in [[ArcArchitecture]].
+The organisation and implementation of those capabilities are described in [[Architecture]].

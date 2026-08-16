@@ -41,9 +41,10 @@ Examples:
 
 ```text
 ADR-001 Knowledge First
-ADR-002 Local-First Architecture
-ADR-003 Context Assembly
-ADR-004 Permission-Driven Execution
+ADR-002 Local First
+ADR-003 Permission-Driven Execution
+ADR-004 Human-Led, AI-Assisted
+ADR-005 Agent Runtime Independent of Reasoning Model
 ```
 
 The numbering reflects the order in which decisions were accepted rather than their importance.

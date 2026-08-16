@@ -10,22 +10,25 @@ It complements [[Architecture]] by describing **which** services implement the a
 
 # Component Map
 
-| Component                  | Primary Responsibility                                            | Initial State                            |
-| -------------------------- | ----------------------------------------------------------------- | ---------------------------------------- |
-| Operator Interface         | Accept requests and present results                               | Text first, voice later                  |
-| Orchestrator               | Route requests and coordinate workflows                           | Required for the Foundation Release      |
-| Context Manager            | Assemble target, session, SOP and project context                 | Required for the Foundation Release      |
-| Memory Manager             | Preserve persistent interaction memory and behavioural continuity | Basic version for the Foundation Release |
-| Model Gateway              | Provide a consistent interface to local or approved remote models | Required for the Foundation Release      |
-| Vault Adapter              | Search, read, link and create Obsidian notes                      | Required for the Foundation Release      |
-| Policy and Approval Engine | Enforce scope, risk levels and operator approval                  | Required before execution                |
-| Plugin Manager             | Register and invoke bounded capabilities                          | Basic version for the Foundation Release |
-| Kali Agent                 | Perform approved actions on the attack VM                         | Read-only or narrow allowlist first      |
-| Lab Monitor                | Report Proxmox, VM, network and service state                     | Future Release                           |
-| Evidence Manager           | Store and reference output, screenshots and findings              | Required for operational use             |
-| Audit Logger               | Record requests, decisions, approvals and executions              | Required before execution                |
-| Display Controller         | Place relevant context on designated displays                     | Future Release                           |
-| Speech Services            | Speech-to-text, text-to-speech and wake interaction               | Future Release                           |
+| Component                  | Primary Responsibility                                            | Initial State                                |
+| -------------------------- | ----------------------------------------------------------------- | -------------------------------------------- |
+| Operator Interface         | Accept requests and present results                               | Text first, voice later                      |
+| Orchestrator               | Route requests and coordinate workflows                           | Required from Phase 0                        |
+| Agent Runtime              | Control the observe-plan-policy-approve-execute-update cycle      | Phase 0 core component                       |
+| Engagement State           | Maintain structured state for the active assessment               | Phase 0 core component                       |
+| Planner                    | Produce a proposed next action from current state                 | Deterministic in Phase 0, model-backed later |
+| Context Manager            | Assemble target, session, SOP and project context                 | Required for the Foundation Release          |
+| Memory Manager             | Preserve persistent interaction memory and behavioural continuity | Basic version for the Foundation Release     |
+| Model Gateway              | Provide a consistent interface to local or approved remote models | Required for the Foundation Release          |
+| Vault Adapter              | Search, read, link and create Obsidian notes                      | Required for the Foundation Release          |
+| Policy and Approval Engine | Enforce scope, risk levels and operator approval                  | Required before execution                    |
+| Plugin Manager             | Register and invoke bounded capabilities                          | Basic version for the Foundation Release     |
+| Kali Agent                 | Perform approved actions on the attack VM                         | Read-only or narrow allowlist first          |
+| Lab Monitor                | Report Proxmox, VM, network and service state                     | Future Release                               |
+| Evidence Manager           | Store and reference output, screenshots and findings              | Required for operational use                 |
+| Audit Logger               | Record requests, decisions, approvals and executions              | Required before execution                    |
+| Display Controller         | Place relevant context on designated displays                     | Future Release                               |
+| Speech Services            | Speech-to-text, text-to-speech and wake interaction               | Future Release                               |
 
 ---
 
@@ -78,6 +81,52 @@ Its responsibilities include:
 The Orchestrator coordinates behaviour.
 
 It does not contain capability-specific logic, which belongs within plugins and adapters.
+
+---
+
+# Agent Runtime
+
+The Agent Runtime implements Sentinel's controlled decision loop.
+
+Its responsibilities include:
+
+- receiving the current engagement state;
+- obtaining a proposed action from the Planner;
+- submitting proposed actions to the Policy and Approval Engine;
+- requesting explicit operator approval where required;
+- invoking only approved capabilities;
+- recording observations and action outcomes back into state;
+- stopping safely when an action is denied, declined or cannot be completed.
+
+The Agent Runtime does not depend upon a specific language model. During Phase 0 it can operate with deterministic planning and simulated capabilities.
+
+---
+
+# Engagement State
+
+Engagement State is the structured working representation of the current assessment or learning session.
+
+Initial state should be capable of representing:
+
+- authorised target and scope;
+- current methodology phase;
+- observations;
+- findings;
+- completed actions;
+- evidence references;
+- proposed or pending actions.
+
+State is owned by Sentinel rather than the reasoning model. Models receive only the context required for the current reasoning step.
+
+---
+
+# Planner
+
+The Planner produces a structured proposed action from the current engagement state and relevant context.
+
+Phase 0 begins with a deterministic planner so that the control loop can be tested without model variability. A later implementation may use the Model Gateway to provide LLM-backed planning without changing the surrounding Agent Runtime, policy or capability interfaces.
+
+A proposed action should include enough structured information for policy evaluation, including its purpose, reason, capability and approval requirements.
 
 ---
 
@@ -327,7 +376,7 @@ Audit records should remain append-only during normal Sentinel operation.
     
 - The Orchestrator coordinates but does not absorb every responsibility.
     
-- Models recommend; policy decides; capabilities execute.
+- Models reason and may propose; the Agent Runtime controls the decision cycle; policy decides; capabilities execute.
     
 - Active operations require an identified session and authorised target.
     
@@ -364,6 +413,10 @@ Audit records should remain append-only during normal Sentinel operation.
 # Decisions Still Required
 
 - Orchestrator host and implementation language;
+    
+- production persistence format for Engagement State;
+    
+- planner interface and structured action schema;
     
 - context assembly strategy;
     

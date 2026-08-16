@@ -1,10 +1,12 @@
 ## Purpose
 
-The Foundation Release is the first working implementation of Project Sentinel.
+The Foundation Release is the first AI-integrated working implementation of Project Sentinel.
+
+It follows [[Phase 0 - Agent Runtime Prototype]], which validates the core control loop without requiring a reasoning model.
 
 Its objective is not to demonstrate every planned capability.
 
-Its objective is to establish the architectural foundation upon which all future capabilities will be built.
+Its objective is to integrate the reasoning, retrieval, context and continuity capabilities required to turn the proven Phase 0 runtime into the first useful AI-assisted Sentinel release.
 
 A successful Foundation Release proves that the core architecture functions correctly and that Project Sentinel can assist the operator during real learning sessions.
 

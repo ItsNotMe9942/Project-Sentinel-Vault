@@ -10,6 +10,16 @@ Its role is to help the operator prepare, reason, retrieve knowledge, follow est
 
 ---
 
+# Project and Application Naming
+
+**Project Sentinel** is the overarching project, encompassing the documentation, software, infrastructure and supporting knowledge.
+
+**Sentinel** is the application and software system produced by the project. Its central control layer is the **Sentinel Agent Runtime**.
+
+The Sentinel source repository remains separate from the Obsidian project vault. Development phases such as Phase 0 represent stages in the evolution of the same application rather than separate applications or repositories.
+
+---
+
 # Architectural Principles
 
 - **Local first** — Sensitive notes, evidence, credentials and laboratory context remain local unless explicitly shared.
@@ -50,7 +60,7 @@ Its role is to help the operator prepare, reason, retrieve knowledge, follow est
                                │
 ┌──────────────────────────────▼───────────────────────────────┐
 │                   Sentinel Orchestrator                      │
-│ Intent routing · Context assembly · Task planning            │
+│ Agent runtime · State · Planning · Context assembly          │
 │ Response coordination · Policy requests                      │
 └───────────────┬──────────────────────┬───────────────────────┘
                 │                      │
@@ -99,6 +109,10 @@ The Interaction Layer contains no penetration-testing logic. Its responsibility 
 
 The central coordination service.
 
+The Orchestrator contains the **Agent Runtime**: the control loop that maintains engagement state, requests or produces a proposed next action, submits that action for policy evaluation, coordinates operator approval where required, invokes an approved capability and records the resulting state change.
+
+The Agent Runtime is independent of the reasoning model. Sentinel can therefore validate its control behaviour with deterministic planners, simulated capabilities or mock providers before a local language model is introduced.
+
 Responsibilities include:
 
 - identifying the operator's intent;
@@ -141,7 +155,11 @@ The architecture supports interchangeable models, including:
 
 Models never receive unrestricted access to tools.
 
+The model is a replaceable reasoning provider used by the Agent Runtime. It may interpret context and propose actions, but it does not own engagement state, policy or execution authority.
+
 Models reason.
+
+The Agent Runtime controls the decision cycle.
 
 The Orchestrator coordinates.
 
@@ -163,7 +181,7 @@ The accumulated knowledge, documentation and engineering decisions are not.
 
 Primary knowledge domains include:
 
-- project vision;
+- vision;
     
 - requirements;
     
@@ -345,13 +363,30 @@ Every integration should clearly define authentication, authorisation, logging a
 
 # Initial Deployment
 
-The initial implementation remains deliberately small.
+Development begins with a pre-model prototype before the Foundation Release.
+
+## Phase 0 — Agent Runtime Prototype
 
 ```text
 MacBook Pro
 ├── Sentinel Interface
-├── Orchestrator
-├── Local Model
+├── Agent Runtime
+├── Engagement State
+├── Deterministic Planner
+├── Policy and Approval
+├── Simulated Capability Registry
+└── Tests
+```
+
+Phase 0 validates Sentinel's control architecture without requiring the dedicated Sentinel hardware, a local language model or live offensive tooling.
+
+## Foundation Release
+
+```text
+MacBook Pro / Sentinel Host
+├── Sentinel Interface
+├── Orchestrator and Agent Runtime
+├── Configurable Local Model
 ├── Vault Retrieval
 └── Policy and Audit
 
@@ -368,6 +403,8 @@ Proxmox
 Execution begins with a small allowlist of low-risk operations.
 
 Automation expands only after approval, logging and recovery behaviour have been proven reliable.
+
+The implementation sequence is defined in [[Phase 0 - Agent Runtime Prototype]] and [[Foundation Release]].
 
 ---
 
