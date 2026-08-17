@@ -19,7 +19,10 @@ It complements [[Architecture]] by describing **which** services implement the a
 | Planner                    | Produce a proposed next action from current state                 | Deterministic in Phase 0, model-backed later |
 | Context Manager            | Assemble target, session, SOP and project context                 | Required for the Foundation Release          |
 | Memory Manager             | Preserve persistent interaction memory and behavioural continuity | Basic version for the Foundation Release     |
-| Model Gateway              | Provide a consistent interface to local or approved remote models | Required for the Foundation Release          |
+| Reference Manager          | Maintain approved external reference material and provenance      | Interface/design boundary for Foundation     |
+| Retrieval Engine           | Retrieve source-aware context across approved information domains | Basic version for the Foundation Release     |
+| Model Gateway              | Route requests across Local Fast, Local Reasoning and Frontier tiers | Required for the Foundation Release          |
+| Response Processor         | Classify model output into working, episodic and knowledge candidates | Foundation architecture, staged implementation |
 | Vault Adapter              | Search, read, link and create Obsidian notes                      | Required for the Foundation Release          |
 | Policy and Approval Engine | Enforce scope, risk levels and operator approval                  | Required before execution                    |
 | Plugin Manager             | Register and invoke bounded capabilities                          | Basic version for the Foundation Release     |
@@ -65,7 +68,8 @@ Its responsibilities include:
     
 - requesting context from the Context Manager;
     
-- selecting the appropriate model and capabilities;
+- selecting the appropriate reasoning tier, model and capabilities;
+- treating Frontier escalation as a controlled external request;
     
 - dividing complex work into bounded steps;
     
@@ -153,6 +157,10 @@ Context may include:
 - unresolved questions and next actions.
     
 
+Retrieved context should retain its information class and provenance so the model can distinguish curated Knowledge, external Reference, Memory and target Evidence.
+
+For Frontier escalation, the Context Manager should construct a bounded reasoning package that separates evidence, completed actions, retrieved knowledge, local hypotheses and the requested independent review. Sensitive or unnecessary context should be excluded before egress.
+
 Context should be assembled deliberately rather than exhaustively.
 
 The objective is to provide the model with the information it needs—not every piece of information contained within the vault.
@@ -161,9 +169,33 @@ The quality of Sentinel's assistance depends primarily on the quality of the ass
 
 ---
 
+
+# Reference Manager and Retrieval Engine
+
+The Reference Manager owns Sentinel-managed external reference material that should remain available locally without becoming curated vault knowledge.
+
+Its responsibilities include:
+
+- ingesting approved authoritative documentation and selected high-value research;
+- retaining source, author/publisher, version or publication date, retrieval date and integrity metadata where available;
+- assigning source/authority and lifecycle classifications;
+- detecting or managing duplicate, stale and superseded material;
+- maintaining corpus material outside the human-curated Obsidian vault;
+- supporting controlled refresh of approved sources when that capability is introduced.
+
+The Retrieval Engine searches across approved information domains and returns bounded, source-aware material to the Context Manager. Semantic relevance alone is insufficient: retrieval should also consider provenance, authority, freshness and task relevance.
+
+Reference retrieval does not promote a source claim into Sentinel knowledge. Reusable conclusions follow the normal Knowledge Candidate and promotion lifecycle.
+
+Controlled external retrieval, when implemented, is a separate network capability from Frontier reasoning and does not grant a language model unrestricted web access.
+
+Detailed architectural rationale is recorded in [[ADR-007 Local Reference Corpus and Provenance-Aware Retrieval]].
+
+---
+
 # Memory Manager
 
-The Memory Manager preserves Sentinel's experiential continuity independently of the active language model.
+The Memory Manager preserves Sentinel's experiential continuity independently of the active language model. It also owns the lifecycle of classified model output after the Response Processor has identified material worth retaining.
 
 Its responsibilities include:
 
@@ -196,24 +228,44 @@ Detailed behaviour is described in [[Long-Term Memory and Identity]].
 
 The Model Gateway isolates Sentinel from any specific model provider or runtime.
 
+It exposes three logical reasoning tiers:
+
+- **Local Fast**;
+- **Local Reasoning**;
+- **Frontier**.
+
 It provides:
 
-- model selection;
-    
+- reasoning-tier and model selection;
 - prompt and context formatting;
-    
 - structured response validation;
-    
 - timeout and failure handling;
-    
 - local-versus-remote routing;
-    
-- basic usage and performance metrics.
-    
+- usage, cost and performance metrics where applicable;
+- a stable provider interface so models can be replaced independently.
+
+Frontier routing must pass through policy and data-egress controls. Selecting a remote reasoning provider does not grant that provider access to the web, Sentinel tools, the laboratory or the vault.
 
 Models provide reasoning—not authority.
 
 They never determine policy or execute capabilities directly.
+
+---
+
+# Response Processor
+
+The Response Processor converts model output into structured material Sentinel can use safely.
+
+Its responsibilities include:
+
+- separating recommendations, claims, hypotheses, observations and proposed actions where practical;
+- identifying material relevant only to the active working context;
+- producing episodic-memory candidates for meaningful session events;
+- producing reusable-knowledge candidates with source provenance;
+- identifying duplicated, transient or unsupported material that should not be retained;
+- forwarding proposed actions through the normal Agent Runtime and policy path rather than executing them directly.
+
+The Response Processor does not decide that a model-generated claim is true. Durable promotion remains governed by the Memory Manager, Vault Adapter and applicable evidence or operator rules.
 
 ---
 
@@ -420,7 +472,13 @@ Audit records should remain append-only during normal Sentinel operation.
     
 - context assembly strategy;
     
-- local model runtime and Model Gateway interface;
+- local model runtimes and Model Gateway interface;
+- tier-selection and Frontier-escalation policy;
+- Frontier context-package schema and data-egress classification;
+- response-classification schema and knowledge-promotion thresholds;
+- Reference Corpus storage, ingestion and lifecycle format;
+- provenance/authority classification and retrieval-ranking policy;
+- controlled reference-refresh policy and approved-source mechanism;
     
 - vault access method;
     

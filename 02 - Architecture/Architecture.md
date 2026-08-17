@@ -121,7 +121,7 @@ Responsibilities include:
     
 - retrieving knowledge from the vault;
     
-- selecting the appropriate model or capability;
+- selecting the appropriate reasoning tier, model or capability;
     
 - distinguishing advice from execution;
     
@@ -140,22 +140,29 @@ The Orchestrator coordinates behaviour. It should remain lightweight, with capab
 
 ## 3. Model Layer
 
-Provides language understanding, reasoning, summarisation and structured output.
+Provides language understanding, reasoning, summarisation and structured output through replaceable providers.
 
-The architecture supports interchangeable models, including:
+Sentinel uses three logical intelligence tiers:
 
-- a local general-purpose model;
-    
-- a smaller routing or classification model;
-    
-- optional specialist models for speech, code or retrieval;
-    
-- an explicitly approved remote model when required.
-    
+- **Local Fast** — default routine interaction, retrieval support and low-complexity reasoning;
+- **Local Reasoning** — stronger local analysis for difficult tasks that should remain inside the local trust boundary;
+- **Frontier** — optional approved remote reasoning for exceptional problems where additional capability is justified.
 
-Models never receive unrestricted access to tools.
+The tiers describe roles rather than fixed model products. Models may be upgraded or replaced without changing Sentinel's surrounding architecture.
 
-The model is a replaceable reasoning provider used by the Agent Runtime. It may interpret context and propose actions, but it does not own engagement state, policy or execution authority.
+The Model Gateway and Orchestrator select a tier according to task requirements and policy. Frontier escalation is a controlled data-egress event: the Context Manager constructs a bounded reasoning package containing only approved context. Frontier receives no implicit web, laboratory, tool or vault access.
+
+A Frontier reasoning package should separate:
+
+- objective evidence and observations;
+- actions already performed;
+- relevant retrieved knowledge;
+- Sentinel's current local analysis and confidence;
+- unresolved questions and the requested independent review.
+
+Local hypotheses are labelled as unverified so that Frontier can challenge them rather than inherit them as facts.
+
+Models never receive unrestricted access to tools. Model responses are treated as analysis, not authority, and are processed by Sentinel before they can affect durable memory or knowledge.
 
 Models reason.
 
@@ -210,7 +217,20 @@ Primary knowledge domains include:
 
 Technical knowledge and experiential memory remain separate information domains but may be retrieved together when relevant.
 
+Externally authored reference material forms a separate **Reference Corpus** rather than being copied wholesale into curated knowledge. The corpus may contain comprehensive approved authoritative documentation and selectively retained high-value specialist research. It is machine-managed outside the Obsidian vault and retains source provenance, version/freshness metadata and lifecycle state.
+
+Reference, Knowledge, Memory and Evidence are distinct information classes. Retrieval may combine them when relevant, but their provenance and authority must remain visible to the Context Manager and reasoning layer. See [[ADR-007 Local Reference Corpus and Provenance-Aware Retrieval]].
+
 Persistent memory is managed independently of the active language model as described in [[Long-Term Memory and Identity]].
+
+Model responses pass through Sentinel-owned response processing. Useful material may be classified as:
+
+- working context for the current task;
+- episodic memory describing what happened and why;
+- reusable knowledge candidates requiring provenance and promotion;
+- transient or duplicated material that should not be retained.
+
+The operator may explicitly override classification with instructions to retain, promote, localise or discard information.
 
 Retrieval should favour links and source references rather than duplicated content.
 

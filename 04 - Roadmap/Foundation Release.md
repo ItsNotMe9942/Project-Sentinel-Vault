@@ -21,7 +21,8 @@ The Foundation Release is considered successful when the following capabilities 
 - context-aware responses using the current working session;
 - persistent continuity across separate sessions;
 - operator-controlled interaction;
-- local execution using a configurable reasoning engine.
+- local execution using configurable reasoning engines;
+- a Model Gateway interface capable of representing Local Fast, Local Reasoning and Frontier tiers without requiring Frontier to be enabled.
 
 Voice interaction, automation, multi-monitor displays and advanced plugins are intentionally excluded.
 
@@ -41,9 +42,12 @@ The Foundation Release includes only the capabilities required to validate the a
 
 ## Reasoning Engine
 
-- configurable local reasoning engine;
-- interchangeable implementation;
-- no dependency on a specific model.
+- configurable Local Fast reasoning engine;
+- interface for a stronger Local Reasoning tier;
+- interchangeable implementations with no dependency on a specific model;
+- Model Gateway contracts that can later support controlled Frontier escalation.
+
+The Foundation Release does not require paid Frontier inference to be operational. It should establish the boundary so Frontier can be added without redesigning context, memory or policy.
 
 ---
 
@@ -55,6 +59,16 @@ The Foundation Release includes only the capabilities required to validate the a
 - return referenced knowledge.
 
 No automatic editing or rewriting.
+
+---
+
+## Reference Retrieval Boundary
+
+Establish the architectural boundary for a machine-managed local Reference Corpus that remains separate from the Obsidian knowledge base.
+
+The Foundation Release should define enough interface behaviour to support provenance-aware retrieval of approved offline references without requiring a complete documentation mirror, automated source refresh or unrestricted internet access.
+
+Reference retrieval should preserve source identity and information class so later reasoning can distinguish Reference from Knowledge, Memory and Evidence.
 
 ---
 
@@ -100,7 +114,9 @@ The following capabilities are intentionally excluded from the Foundation Releas
 - laboratory monitoring;
 - distributed components;
 - advanced automation;
-- cloud-dependent features.
+- cloud-dependent features;
+- automatic Frontier escalation;
+- unrestricted model web access.
 
 These capabilities may be introduced in future releases without changing the underlying architecture.
 

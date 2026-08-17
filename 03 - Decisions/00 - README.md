@@ -45,6 +45,8 @@ ADR-002 Local First
 ADR-003 Permission-Driven Execution
 ADR-004 Human-Led, AI-Assisted
 ADR-005 Agent Runtime Independent of Reasoning Model
+ADR-006 Tiered Intelligence and Controlled Frontier Escalation
+ADR-007 Local Reference Corpus and Provenance-Aware Retrieval
 ```
 
 The numbering reflects the order in which decisions were accepted rather than their importance.

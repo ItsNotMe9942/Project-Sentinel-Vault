@@ -64,6 +64,8 @@ Project Sentinel shall be capable of retrieving relevant information from approv
 
 Knowledge should be retrieved according to the operator's current task rather than presented indiscriminately.
 
+Project Sentinel shall distinguish curated knowledge from externally authored reference material. Approved offline references may be retained in a machine-managed local corpus, and retrieval shall preserve source provenance and freshness information where available. Comprehensive authoritative documentation may be retained locally, while specialist or community research should be selected deliberately rather than ingested indiscriminately.
+
 ---
 
 ## Capability 3 — Session Awareness
@@ -234,6 +236,8 @@ Knowledge is a first-class asset.
 
 Language models, tools and implementations may evolve over time, but the accumulated knowledge, memory and continuity of Project Sentinel shall remain durable and independent of any individual model.
 
+Sentinel shall be capable of classifying useful model output into temporary working context, episodic memory and reusable knowledge candidates. Durable promotion shall retain provenance and shall not treat model-generated claims as authoritative without appropriate support.
+
 ---
 
 ## Capability 9 — Safety
@@ -254,6 +258,8 @@ The assistant may:
 Potentially significant actions shall require appropriate policy checks and operator approval where applicable.
 
 Reasoning, planning and execution authority shall remain separable so that the reasoning model can be replaced without redefining Sentinel's policy or control boundaries.
+
+Sentinel shall support local reasoning by default and controlled escalation to approved remote reasoning providers. Remote inference shall not grant web, laboratory, tool or vault access implicitly. Context leaving the local trust boundary shall be deliberately selected and subject to data-egress policy.
 
 ---
 

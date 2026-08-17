@@ -46,7 +46,7 @@ This information describes what Sentinel and the operator know.
 
 ---
 
-## 2. Session Memory
+## 2. Working / Session Memory
 
 Session memory describes what is happening now.
 
@@ -196,6 +196,25 @@ A session-specific assistance level may temporarily override the normal preferen
 
 ---
 
+# Model Response Classification
+
+Reasoning-model output is input to Sentinel, not durable memory by default.
+
+The Response Processor and Memory Manager should classify useful material into:
+
+- **Working context** — useful for the active task but not expected to persist;
+- **Episodic memory** — a durable record of meaningful events, decisions, hypotheses, outcomes or lessons from a session;
+- **Knowledge candidate** — potentially reusable technical or project knowledge that may deserve promotion into the vault;
+- **Discard** — transient, duplicated, unsupported or low-value material.
+
+Working and episodic capture may be automated within policy. Knowledge candidates may also be extracted automatically, but permanent reusable knowledge should retain provenance and pass a promotion rule appropriate to its confidence and evidence.
+
+Explicit operator instructions such as retaining, discarding, keeping information local or promoting it to reusable knowledge override automatic classification.
+
+A Frontier response is never authoritative merely because it came from a stronger model. Its claims retain their source and should be verified where the distinction matters.
+
+---
+
 # Memory Lifecycle
 
 A long-term memory should normally pass through the following stages:
@@ -244,6 +263,9 @@ A dedicated Memory Manager should own persistent interaction memory and identity
 Responsibilities include:
 
 - receiving candidate memories from completed or active sessions;
+- receiving classified output from local and Frontier reasoning;
+- separating working context, episodic memory and reusable knowledge candidates;
+- preserving provenance for model-derived claims and later verification;
 - storing structured memories with provenance;
 - maintaining learned operator preferences;
 - maintaining shared interaction memory;
