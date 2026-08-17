@@ -1,5 +1,3 @@
-# Phase 0.1 — Minimal Control Loop Test Record
-
 ## Purpose
 
 Record verification of the Phase 0.1 control loop against the success criteria defined in [[Phase 0 - Agent Runtime Prototype]].
@@ -60,37 +58,82 @@ All eight Phase 0.1 success criteria were demonstrated at prototype level:
 7. completed action recorded in engagement state;
 8. initial automated policy tests passed.
 
+### Limitation Identified
+
+The initial `RuleBasedPlanner` implementation did not consult `actions_completed` before proposing `enumerate_http`. A subsequent runtime step over the same state could therefore recommend HTTP enumeration again after it had already been recorded.
+
+This limitation was retained for follow-up rather than treated as a Phase 0.1 architectural failure.
+
 ---
 
-## Limitations Identified
+## Test Session — 2026-08-17
 
-### Planner does not consult completed actions
+### Scope
 
-`RuleBasedPlanner` states that HTTP has "not yet been enumerated" when proposing `enumerate_http`, but the current rule only checks observation text. It does not inspect `actions_completed`.
+Reproduce and correct the repeated HTTP-enumeration recommendation, expand automated coverage across the Phase 0.1 control loop, and re-verify CLI behaviour before beginning Phase 0.2.
 
-A subsequent runtime step over the same state can therefore propose `enumerate_http` again after it has already been recorded.
+### Planner Correction
 
-This does not invalidate Phase 0.1. It should be addressed as state/planning becomes more structured in Phase 0.2.
+`RuleBasedPlanner` was updated to consult `actions_completed` before proposing `enumerate_http`.
 
-### Automated coverage is intentionally minimal
+When `enumerate_http` has already been recorded, the planner now proposes `review_observations` with a reason reflecting that HTTP enumeration has already been completed.
 
-The current test suite verifies two policy behaviours but does not yet automatically test:
+### Automated Tests
 
-- the normal non-offensive approval path;
-- operator decline behaviour;
-- planner selection;
-- state mutation after approved execution;
-- the complete runtime control loop.
+Command:
 
-These behaviours were manually exercised during this test session. Automated coverage should expand as the runtime interfaces stabilise.
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Result: **PASS — 10/10 tests**
+
+Verified:
+
+#### Planner
+
+- an HTTP observation proposes `enumerate_http`;
+- completed HTTP enumeration is not proposed repeatedly;
+- a non-HTTP observation falls back to `review_observations`.
+
+#### Policy
+
+- an action requiring scope is denied when no target is identified;
+- an offensive action requires explicit operator approval.
+
+#### Runtime
+
+- an approved action is recorded in `actions_completed`;
+- a declined action is not recorded;
+- a policy-denied action does not prompt for operator approval and is not recorded.
+
+#### Engagement State
+
+- `add_observation()` records an observation;
+- `record_action()` records a completed action.
+
+### CLI Re-Verification
+
+| Scenario | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- |
+| In-scope target + HTTP observation + approval | Propose `enumerate_http`, require approval, simulate execution, record action | Action proposed, approved, simulated and recorded | PASS |
+| In-scope target + HTTP observation + operator decline | Do not execute or record action | Operator decline stopped execution; state remained unchanged | PASS |
+| In-scope target + non-HTTP observation + approval | Fall back to `review_observations`, require approval, record if approved | Fallback action proposed, approved and recorded | PASS |
+| No target + HTTP observation | Policy denies action before approval/execution | Action denied; no approval prompt; state remained unchanged | PASS |
+
+### Regression Result
+
+The repeated `enumerate_http` recommendation identified on 2026-08-16 is **resolved and regression-tested**.
+
+The planner remains intentionally simple and rule-based. It does not yet model richer relationships between observations, findings, evidence and completed actions; that remains part of Phase 0.2 structured-state work.
 
 ---
 
 ## Outcome
 
-**Phase 0.1 minimal control loop: VERIFIED at prototype level.**
+**Phase 0.1 minimal control loop: VERIFIED at prototype level with a 10/10 automated regression baseline.**
 
-The implementation matches the documented control architecture closely enough to proceed with Phase 0.2 work without redesigning the Phase 0 architecture.
+The implementation remains aligned with the documented control architecture and is in a suitable state to proceed with Phase 0.2 without redesigning the Phase 0 architecture.
 
 Phase 0 as a whole remains in progress.
 

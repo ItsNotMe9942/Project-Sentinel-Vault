@@ -45,9 +45,45 @@ The standalone Phase 0.1 Python prototype was reviewed against the documented Ag
 
 The initial policy suite passed **2/2 tests**. Manual verification also demonstrated the approved-action path, operator-decline path and denial of a scoped action when no target is identified.
 
-The prototype therefore satisfies the eight Phase 0.1 success criteria at prototype level. Phase 0 remains in progress; Phase 0.2 will continue the move toward structured state and explicitly registered bounded capabilities.
+The prototype therefore satisfied the eight Phase 0.1 success criteria at prototype level. Phase 0 remained in progress, with Phase 0.2 intended to continue the move toward structured state and explicitly registered bounded capabilities.
 
-Testing also exposed an expected prototype limitation: the deterministic planner currently derives its HTTP recommendation from raw observation text without consulting completed actions, so repeated runtime steps can recommend `enumerate_http` after that action has already been recorded. This should be resolved as state and planning become more structured in Phase 0.2 rather than treated as a Phase 0.1 architectural failure.
+Testing also exposed a prototype limitation: the deterministic planner derived its HTTP recommendation from raw observation text without consulting completed actions, allowing repeated runtime steps to recommend `enumerate_http` after that action had already been recorded.
+
+Detailed test evidence is recorded in [[Phase 0.1 - Minimal Control Loop Test Record]].
+
+Related:
+
+- [[Phase 0 - Agent Runtime Prototype]]
+- [[Core Components]]
+- [[ADR-003 Permission-Driven Execution]]
+- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+
+---
+
+## 2026-08-17 — Phase 0.1 Planner Fix and Test Baseline Expanded
+
+The repeated `enumerate_http` recommendation identified during the initial Phase 0.1 verification was reproduced, corrected and regression-tested.
+
+`RuleBasedPlanner` now consults `actions_completed` before proposing `enumerate_http`. Once HTTP enumeration has been recorded, the planner falls back to `review_observations` rather than recommending the same action again.
+
+Automated coverage was expanded from the initial **2/2 policy tests** to **10/10 passing tests** across planner, policy, runtime and engagement-state behaviour.
+
+The expanded suite now verifies:
+
+- HTTP observations produce an `enumerate_http` recommendation;
+- completed HTTP enumeration is not recommended repeatedly;
+- non-HTTP observations fall back to `review_observations`;
+- actions requiring scope are denied when no target is identified;
+- offensive actions require operator approval;
+- approved runtime actions are recorded;
+- declined runtime actions are not recorded;
+- policy-denied actions do not prompt for approval or mutate completed actions;
+- observations are recorded in engagement state;
+- completed actions are recorded in engagement state.
+
+The approval, decline and no-target denial paths were also re-exercised manually through the CLI.
+
+This establishes a stronger Phase 0.1 regression baseline before Phase 0.2 begins. The planner remains intentionally simple and rule-based; richer relationships between observations, findings, evidence and completed actions remain Phase 0.2 work.
 
 Detailed test evidence is recorded in [[Phase 0.1 - Minimal Control Loop Test Record]].
 
