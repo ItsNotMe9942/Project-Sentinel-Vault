@@ -47,6 +47,10 @@ The Sentinel source repository remains separate from the Obsidian project vault.
 
 # High-Level Architecture
 
+Sentinel's workflow and documentation support are cross-cutting responsibilities rather than a separate autonomous subsystem. The Orchestrator, Knowledge and Memory Layer, Capability Layer, and Logging and Evidence Layer work together to maintain context, surface relevant methodology and knowledge, reduce unnecessary workflow friction, and capture useful documentation and evidence as work progresses.
+
+The purpose of this coordination is to reduce cognitive overhead around the operator's work without reducing the operator's responsibility for reasoning, judgement or decisions.
+
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │                        Operator                              │
