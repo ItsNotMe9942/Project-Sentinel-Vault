@@ -6,7 +6,7 @@ It is intentionally selective. Routine code changes belong in Git history; this 
 
 ---
 
-## 2026-08-15 — Phase 0 Development Begins
+## 15th August 2026 — Phase 0 Development Begins
 
 Development of the dedicated Sentinel hardware platform remains deferred because of current component cost and availability, particularly memory.
 
@@ -39,7 +39,7 @@ Related:
 
 ---
 
-## 2026-08-16 — Phase 0.1 Control Loop Verified
+## 16th August 2026 — Phase 0.1 Control Loop Verified
 
 The standalone Phase 0.1 Python prototype was reviewed against the documented Agent Runtime architecture and exercised through its initial automated and manual control-loop tests.
 
@@ -60,7 +60,7 @@ Related:
 
 ---
 
-## 2026-08-17 — Phase 0.1 Planner Fix and Test Baseline Expanded
+## 17th August 2026 — Phase 0.1 Planner Fix and Test Baseline Expanded
 
 The repeated `enumerate_http` recommendation identified during the initial Phase 0.1 verification was reproduced, corrected and regression-tested.
 
@@ -96,6 +96,101 @@ Related:
 
 ---
 
+## 20th August 2026 — Phase 0.2 Structured Observation Model Begins
+
+Phase 0.2 began with the first structured-state increment. A minimal `Observation` model was introduced with a human-readable description and optional service, port and protocol metadata, and `EngagementState` was updated to represent observations as structured objects.
+
+The model deliberately remains general rather than service-specific so that future observations can represent broader engagement knowledge without requiring network-service metadata. Parsing raw operator or tool output remains outside the state model.
+
+The focused state suite passed **3/3 tests**, including coverage for both service metadata and a description-only observation. The full regression suite also passed **11/11 tests**, but review identified an important transitional detail: Python type hints are not enforced at runtime, so existing planner and runtime tests can still pass raw strings into `add_observation`.
+
+The structured state model is therefore established but not yet integrated end-to-end. The next increment should migrate the planner and its tests from raw text matching to structured observation fields before the CLI input path is changed.
+
+### Structured Planner Migration
+
+The rule-based planner was migrated from raw observation-text matching to structured observation fields.
+
+HTTP enumeration is now proposed when an `Observation` explicitly identifies an HTTP or HTTPS service rather than when arbitrary observation text happens to contain `http`.
+
+A regression test was added to verify that human-readable description text alone does not trigger HTTP enumeration. This establishes an early distinction between descriptive context and structured state intended for machine reasoning.
+
+The planner suite passed **4/4 tests**. Initial full-suite testing exposed three runtime tests that still constructed observations as raw strings. Updating those test fixtures to use the new `Observation` model restored the full suite to **12/12 passing tests** without requiring changes to `runtime.py`.
+
+This confirms that the structured observation model has now reached the planner/runtime boundary successfully. The remaining Phase 0.1 input path still needs to be migrated so that operator input is converted into structured observations before entering `EngagementState`.
+
+### Observation Parser Introduced
+
+A dedicated observation parsing boundary was introduced so raw operator input can be converted into structured `Observation` objects before entering `EngagementState`.
+
+The initial parser remains deliberately narrow. It recognises simple service observations in the form `<port>/<protocol> open <service>` and preserves other non-empty input as a description-only observation rather than discarding it.
+
+This keeps parsing separate from the interface, state model and planner, preserving clear component responsibilities while allowing future parser strategies to evolve independently.
+
+Focused parser tests passed **4/4**, and the full regression suite passed **16/16**.
+
+The next increment is to integrate `main.py` with the parser so operator input follows the complete structured path from input to planner.
+
+### Structured State Increment Completed
+
+The first major Phase 0.2 structured-state increment is now integrated end-to-end.
+
+Raw operator input is parsed into structured `Observation` objects before entering `EngagementState`, and the planner now reasons over structured observation fields rather than raw text matching. Unknown but non-empty observations are preserved as description-only observations rather than being discarded or incorrectly interpreted.
+
+The CLI now handles empty targets and empty observations cleanly, and policy messaging has been made phase-independent.
+
+The full unit test suite passes on the local development environment.
+
+This completes the structured-state portion of Phase 0.2. The next design increment will introduce the capability registry, replacing ad-hoc simulated execution with explicit, bounded capabilities.
+
+Related:
+
+- [[Phase 0 - Agent Runtime Prototype]]
+- [[Core Components]]
+- [[Development Log]]
+
+---
+
+## 21st August 2026 — Phase 0.2 Capability Registry Design Begins
+
+With the structured-state path integrated end-to-end, Phase 0.2 moved to its second major concern: replacing ad-hoc simulated execution with explicitly registered bounded capabilities.
+
+The initial design separates three responsibilities. A `Capability` provides a stable description of executable behaviour, a `CapabilityRegistry` owns the set of capabilities deliberately available to Sentinel, and the existing Agent Runtime remains responsible for coordinating planning, policy and operator approval. Capability-specific behaviour will remain outside the runtime.
+
+The first registry increment will use structured capability definitions containing metadata and callable handlers rather than either a bare dictionary of functions or a capability inheritance hierarchy. This keeps the implementation small while establishing a stable execution boundary that can later support richer Plugin Manager contracts.
+
+Duplicate registrations will be rejected and unregistered capability names will not resolve. This preserves the principle that a proposed or approved action does not itself create execution authority.
+
+Runtime integration was intentionally deferred until the registry contract had been implemented and tested independently.
+
+### Capability Registry Contract Implemented
+
+A dedicated `capability_registry.py` module now defines the minimal `Capability` contract and `CapabilityRegistry`. The registry rejects duplicate names, refuses to resolve unregistered capabilities and exposes registered callable behaviour through a stable capability definition.
+
+Two bounded simulated capabilities were added in `capabilities.py`: `enumerate_http` and `review_observations`. A default registry builder registers these explicitly without introducing dynamic discovery or a plugin hierarchy.
+
+The focused registry suite passed **4/4 tests**, and the complete regression suite expanded from **16/16 to 20/20 passing tests** without modifying the Agent Runtime. This verified the registry boundary independently before integration.
+
+### Runtime Integration Completed
+
+`SentinelRuntime` now receives a `CapabilityRegistry`, using the default registry when one is not supplied. After policy evaluation and explicit operator approval, the runtime resolves the proposed action through the registry and executes only the matching registered capability.
+
+An approved action that has no registered capability is refused and is not recorded as completed. A dedicated runtime test also verifies that the registered handler is actually invoked, rather than merely confirming that an action name exists.
+
+The focused runtime suite passed **5/5 tests** and the complete regression suite passed **22/22 tests**. Manual CLI verification confirmed both the registered `enumerate_http` and `review_observations` paths.
+
+Review found no need to introduce a capability inheritance hierarchy or structured capability-result object during this increment. The existing contract is sufficient for the current Phase 0.2 objective and leaves those concerns available for later design when execution results, failure handling or richer Plugin Manager contracts require them.
+
+This completes the structured-state and capability-registry objectives of Phase 0.2 at prototype level. Phase 0 itself should now be reviewed against its completion criteria before development moves into the Foundation Release.
+
+Related:
+
+- [[Phase 0 - Agent Runtime Prototype]]
+- [[Core Components]]
+- [[ADR-003 Permission-Driven Execution]]
+- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+
+
+---
 ## Development Logging Principle
 
 Log constraints when they influence a meaningful decision or development direction; do not log every inconvenience.
