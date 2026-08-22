@@ -1,5 +1,3 @@
-# Intelligence Routing and Response Lifecycle
-
 ## Purpose
 
 This document defines how Sentinel selects reasoning capability, prepares controlled Frontier requests and processes model responses into working context, episodic memory and reusable knowledge candidates.

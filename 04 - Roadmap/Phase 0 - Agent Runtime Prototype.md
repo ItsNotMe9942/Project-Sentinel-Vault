@@ -1,4 +1,3 @@
-# Phase 0 — Agent Runtime Prototype
 
 ## Purpose
 
@@ -250,6 +249,8 @@ The final regression baseline is:
 No blocking architectural issues were identified.
 
 Several capabilities remain deliberately deferred, including real security-tool execution, richer capability results, persistent engagement state, mature audit logging, dynamic plugins, vault retrieval and reasoning-model integration.
+
+`EngagementState`-level scope validation is also deliberately deferred. During Phase 0, scope enforcement belongs to the `PolicyEngine`; `EngagementState` stores target and scope information but does not independently validate whether those values are authorised.
 
 These are future architectural capabilities rather than missing Phase 0 requirements.
 
