@@ -122,6 +122,48 @@ These capabilities may be introduced in future releases without changing the und
 
 ---
 
+# Foundation Development
+
+## Foundation 0.1 — Model Gateway Boundary
+
+**Status: VERIFIED — 22nd August 2026**
+
+The first Foundation increment establishes a provider-independent reasoning boundary without integrating a real language model or modifying the proven Phase 0 control loop.
+
+The increment introduces:
+
+- structured `ModelRequest` and `ModelResponse` objects;
+- a `ModelProvider` protocol;
+- a `ModelGateway`;
+- deterministic provider substitution through a fake provider used during testing;
+- validation that empty prompts are rejected before reaching a reasoning provider.
+
+The Model Gateway establishes the contract through which future Local Fast, Local Reasoning and controlled Frontier providers can communicate with Sentinel.
+
+A reasoning provider does not gain policy, approval or execution authority by satisfying the Model Gateway contract.
+
+The existing `RuleBasedPlanner`, `SentinelRuntime`, `PolicyEngine`, operator-approval path and capability execution path remain unchanged.
+
+Focused Model Gateway testing passes:
+
+> **PASS — 3/3 automated tests**
+
+The complete regression suite passes:
+
+> **PASS — 25/25 automated tests**
+
+This confirms that the first Foundation reasoning boundary has been introduced without regressing the verified Phase 0 control architecture.
+
+No real reasoning model is connected at this stage.
+
+### Next Increment
+
+The next Foundation increment should begin the read-only Vault Adapter and retrieval boundary.
+
+Vault retrieval should be established independently before retrieved knowledge is combined with model reasoning or incorporated into the operational control loop.
+
+---
+
 # Guiding Principle
 
 The Foundation Release exists to validate the architecture rather than maximise functionality.

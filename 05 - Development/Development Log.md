@@ -191,6 +191,36 @@ Related:
 
 
 ---
+## 22nd August 2026 — Foundation 0.1 Model Gateway Boundary Verified
+
+Development of the Foundation Release began by establishing the reasoning-provider boundary independently of any real language model.
+
+A dedicated `model_gateway.py` module now defines structured `ModelRequest` and `ModelResponse` objects, a `ModelProvider` protocol and the initial `ModelGateway`.
+
+The gateway accepts ordinary prompt input, converts it into a structured request and delegates generation through the provider contract. Empty prompts are rejected before reaching the provider.
+
+The boundary was deliberately implemented without connecting a real local or Frontier model and without modifying the existing `RuleBasedPlanner`, `SentinelRuntime`, `PolicyEngine`, approval flow or capability execution path.
+
+A deterministic fake provider was used to verify provider substitution and isolate Sentinel's architecture from model availability or behaviour.
+
+The focused Model Gateway suite passed **3/3 tests**.
+
+The complete regression suite passed **25/25 tests**, preserving the verified Phase 0 baseline while introducing the first Foundation reasoning boundary.
+
+This establishes a provider-independent interface through which Local Fast, Local Reasoning and controlled Frontier providers can later be introduced without giving those providers policy, approval or execution authority.
+
+The next Foundation increment should establish the read-only Vault Adapter and retrieval boundary before retrieved knowledge is combined with model reasoning.
+
+Related:
+
+- [[Foundation Release]]
+- [[Architecture]]
+- [[Core Components]]
+- [[Intelligence Routing and Response Lifecycle]]
+- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+
+---
+
 ## Development Logging Principle
 
 Log constraints when they influence a meaningful decision or development direction; do not log every inconvenience.
