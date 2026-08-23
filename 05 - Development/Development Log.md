@@ -1,4 +1,3 @@
-# Development Log
 
 This log records meaningful events, constraints and discoveries encountered while building Project Sentinel.
 
@@ -98,13 +97,21 @@ Related:
 
 ## 20th August 2026 — Phase 0.2 Structured Observation Model Begins
 
-Phase 0.2 began with the first structured-state increment. A minimal `Observation` model was introduced with a human-readable description and optional service, port and protocol metadata, and `EngagementState` was updated to represent observations as structured objects.
+Phase 0.2 began with the first structured-state increment.
 
-The model deliberately remains general rather than service-specific so that future observations can represent broader engagement knowledge without requiring network-service metadata. Parsing raw operator or tool output remains outside the state model.
+A minimal `Observation` model was introduced with a human-readable description and optional service, port and protocol metadata, and `EngagementState` was updated to represent observations as structured objects.
 
-The focused state suite passed **3/3 tests**, including coverage for both service metadata and a description-only observation. The full regression suite also passed **11/11 tests**, but review identified an important transitional detail: Python type hints are not enforced at runtime, so existing planner and runtime tests can still pass raw strings into `add_observation`.
+The model deliberately remains general rather than service-specific so that future observations can represent broader engagement knowledge without requiring network-service metadata.
 
-The structured state model is therefore established but not yet integrated end-to-end. The next increment should migrate the planner and its tests from raw text matching to structured observation fields before the CLI input path is changed.
+Parsing raw operator or tool output remains outside the state model.
+
+The focused state suite passed **3/3 tests**, including coverage for both service metadata and a description-only observation.
+
+The full regression suite also passed **11/11 tests**, but review identified an important transitional detail: Python type hints are not enforced at runtime, so existing planner and runtime tests could still pass raw strings into `add_observation`.
+
+The structured state model was therefore established but not yet integrated end-to-end.
+
+The next increment was to migrate the planner and its tests from raw text matching to structured observation fields before changing the CLI input path.
 
 ### Structured Planner Migration
 
@@ -112,117 +119,277 @@ The rule-based planner was migrated from raw observation-text matching to struct
 
 HTTP enumeration is now proposed when an `Observation` explicitly identifies an HTTP or HTTPS service rather than when arbitrary observation text happens to contain `http`.
 
-A regression test was added to verify that human-readable description text alone does not trigger HTTP enumeration. This establishes an early distinction between descriptive context and structured state intended for machine reasoning.
+A regression test was added to verify that human-readable description text alone does not trigger HTTP enumeration.
 
-The planner suite passed **4/4 tests**. Initial full-suite testing exposed three runtime tests that still constructed observations as raw strings. Updating those test fixtures to use the new `Observation` model restored the full suite to **12/12 passing tests** without requiring changes to `runtime.py`.
+This establishes an early distinction between descriptive context and structured state intended for machine reasoning.
 
-This confirms that the structured observation model has now reached the planner/runtime boundary successfully. The remaining Phase 0.1 input path still needs to be migrated so that operator input is converted into structured observations before entering `EngagementState`.
+The planner suite passed **4/4 tests**.
+
+Initial full-suite testing exposed three runtime tests that still constructed observations as raw strings. Updating those test fixtures to use the new `Observation` model restored the full suite to **12/12 passing tests** without requiring changes to `runtime.py`.
+
+This confirmed that the structured observation model had reached the planner/runtime boundary successfully.
+
+The remaining Phase 0.1 input path still needed to be migrated so that operator input was converted into structured observations before entering `EngagementState`.
 
 ### Observation Parser Introduced
 
-A dedicated observation parsing boundary was introduced so raw operator input can be converted into structured `Observation` objects before entering `EngagementState`.
+A dedicated observation parsing boundary was introduced so raw operator input could be converted into structured `Observation` objects before entering `EngagementState`.
 
-The initial parser remains deliberately narrow. It recognises simple service observations in the form `<port>/<protocol> open <service>` and preserves other non-empty input as a description-only observation rather than discarding it.
+The initial parser remained deliberately narrow.
+
+It recognises simple service observations in the form `<port>/<protocol> open <service>` and preserves other non-empty input as a description-only observation rather than discarding it.
 
 This keeps parsing separate from the interface, state model and planner, preserving clear component responsibilities while allowing future parser strategies to evolve independently.
 
 Focused parser tests passed **4/4**, and the full regression suite passed **16/16**.
 
-The next increment is to integrate `main.py` with the parser so operator input follows the complete structured path from input to planner.
+The next increment was to integrate `main.py` with the parser so operator input followed the complete structured path from input to planner.
 
 ### Structured State Increment Completed
 
-The first major Phase 0.2 structured-state increment is now integrated end-to-end.
+The first major Phase 0.2 structured-state increment was then integrated end-to-end.
 
-Raw operator input is parsed into structured `Observation` objects before entering `EngagementState`, and the planner now reasons over structured observation fields rather than raw text matching. Unknown but non-empty observations are preserved as description-only observations rather than being discarded or incorrectly interpreted.
+Raw operator input is parsed into structured `Observation` objects before entering `EngagementState`, and the planner reasons over structured observation fields rather than raw text matching.
 
-The CLI now handles empty targets and empty observations cleanly, and policy messaging has been made phase-independent.
+Unknown but non-empty observations are preserved as description-only observations rather than being discarded or incorrectly interpreted.
 
-The full unit test suite passes on the local development environment.
+The CLI handles empty targets and empty observations cleanly, and policy messaging was made phase-independent.
 
-This completes the structured-state portion of Phase 0.2. The next design increment will introduce the capability registry, replacing ad-hoc simulated execution with explicit, bounded capabilities.
+The full unit test suite passed on the local development environment.
+
+This completed the structured-state portion of Phase 0.2.
+
+The next design increment was the capability registry, replacing ad-hoc simulated execution with explicit, bounded capabilities.
 
 Related:
 
 - [[Phase 0 - Agent Runtime Prototype]]
 - [[Core Components]]
-- [[Development Log]]
 
 ---
 
-## 21st August 2026 — Phase 0.2 Capability Registry Design Begins
+## 21st August 2026 — Phase 0.2 Capability Registry and Phase 0 Completion
 
 With the structured-state path integrated end-to-end, Phase 0.2 moved to its second major concern: replacing ad-hoc simulated execution with explicitly registered bounded capabilities.
 
-The initial design separates three responsibilities. A `Capability` provides a stable description of executable behaviour, a `CapabilityRegistry` owns the set of capabilities deliberately available to Sentinel, and the existing Agent Runtime remains responsible for coordinating planning, policy and operator approval. Capability-specific behaviour will remain outside the runtime.
+The design separates three responsibilities.
 
-The first registry increment will use structured capability definitions containing metadata and callable handlers rather than either a bare dictionary of functions or a capability inheritance hierarchy. This keeps the implementation small while establishing a stable execution boundary that can later support richer Plugin Manager contracts.
+A `Capability` provides a stable description of executable behaviour.
 
-Duplicate registrations will be rejected and unregistered capability names will not resolve. This preserves the principle that a proposed or approved action does not itself create execution authority.
+A `CapabilityRegistry` owns the set of capabilities deliberately available to Sentinel.
 
-Runtime integration was intentionally deferred until the registry contract had been implemented and tested independently.
+The existing Agent Runtime remains responsible for coordinating planning, policy and operator approval.
 
-### Capability Registry Contract Implemented
+Capability-specific behaviour remains outside the runtime.
 
-A dedicated `capability_registry.py` module now defines the minimal `Capability` contract and `CapabilityRegistry`. The registry rejects duplicate names, refuses to resolve unregistered capabilities and exposes registered callable behaviour through a stable capability definition.
+The registry uses structured capability definitions containing metadata and callable handlers rather than either a bare dictionary of functions or a capability inheritance hierarchy.
 
-Two bounded simulated capabilities were added in `capabilities.py`: `enumerate_http` and `review_observations`. A default registry builder registers these explicitly without introducing dynamic discovery or a plugin hierarchy.
+Duplicate registrations are rejected and unregistered capability names do not resolve.
 
-The focused registry suite passed **4/4 tests**, and the complete regression suite expanded from **16/16 to 20/20 passing tests** without modifying the Agent Runtime. This verified the registry boundary independently before integration.
+This preserves the principle that a proposed or approved action does not itself create executable authority.
 
-### Runtime Integration Completed
+The runtime was then integrated with the registry.
 
-`SentinelRuntime` now receives a `CapabilityRegistry`, using the default registry when one is not supplied. After policy evaluation and explicit operator approval, the runtime resolves the proposed action through the registry and executes only the matching registered capability.
+Approved actions execute only when a corresponding registered capability exists.
 
-An approved action that has no registered capability is refused and is not recorded as completed. A dedicated runtime test also verifies that the registered handler is actually invoked, rather than merely confirming that an action name exists.
+Unavailable capabilities are not executed and are not recorded as completed.
 
-The focused runtime suite passed **5/5 tests** and the complete regression suite passed **22/22 tests**. Manual CLI verification confirmed both the registered `enumerate_http` and `review_observations` paths.
+The capability registry is injected into the runtime, preserving isolated testing and avoiding hidden global capability state.
 
-Review found no need to introduce a capability inheritance hierarchy or structured capability-result object during this increment. The existing contract is sufficient for the current Phase 0.2 objective and leaves those concerns available for later design when execution results, failure handling or richer Plugin Manager contracts require them.
+Phase 0.2 concluded with a complete **22/22 automated regression baseline** and successful manual verification of the primary execution paths.
 
-This completes the structured-state and capability-registry objectives of Phase 0.2 at prototype level. Phase 0 itself should now be reviewed against its completion criteria before development moves into the Foundation Release.
+A formal Phase 0 completion review confirmed that the prototype satisfies the intended Phase 0 control architecture.
+
+**Phase 0 — Agent Runtime Prototype was therefore declared complete at prototype level.**
+
+The most important invariant established during Phase 0 remains:
+
+> **Planning does not create execution authority.**
 
 Related:
 
 - [[Phase 0 - Agent Runtime Prototype]]
 - [[Core Components]]
 - [[ADR-003 Permission-Driven Execution]]
+- [[ADR-004 Human-Led, AI-Assisted]]
 - [[ADR-005 Agent Runtime Independent of Reasoning Model]]
 
-
 ---
+
 ## 22nd August 2026 — Foundation 0.1 Model Gateway Boundary Verified
 
-Development of the Foundation Release began by establishing the reasoning-provider boundary independently of any real language model.
+Development moved from the completed Phase 0 prototype into the **Foundation Release**.
 
-A dedicated `model_gateway.py` module now defines structured `ModelRequest` and `ModelResponse` objects, a `ModelProvider` protocol and the initial `ModelGateway`.
+The first Foundation increment deliberately avoided connecting a real language model.
 
-The gateway accepts ordinary prompt input, converts it into a structured request and delegates generation through the provider contract. Empty prompts are rejected before reaching the provider.
+Instead, **Foundation 0.1 — Model Gateway Boundary** established the provider-independent contract through which reasoning engines can communicate with Sentinel.
 
-The boundary was deliberately implemented without connecting a real local or Frontier model and without modifying the existing `RuleBasedPlanner`, `SentinelRuntime`, `PolicyEngine`, approval flow or capability execution path.
+The implementation introduced:
 
-A deterministic fake provider was used to verify provider substitution and isolate Sentinel's architecture from model availability or behaviour.
+- `ModelRequest`;
+- `ModelResponse`;
+- a `ModelProvider` protocol;
+- `ModelGateway`;
+- fake-provider substitution for deterministic testing;
+- empty-prompt validation at the gateway boundary.
 
-The focused Model Gateway suite passed **3/3 tests**.
+This allows future Local Fast, Local Reasoning and controlled Frontier implementations to be exchanged without transferring state, policy or execution responsibility into a model-specific integration.
 
-The complete regression suite passed **25/25 tests**, preserving the verified Phase 0 baseline while introducing the first Foundation reasoning boundary.
+The existing Phase 0 runtime remained unchanged.
 
-This establishes a provider-independent interface through which Local Fast, Local Reasoning and controlled Frontier providers can later be introduced without giving those providers policy, approval or execution authority.
+Focused Model Gateway testing passed:
 
-The next Foundation increment should establish the read-only Vault Adapter and retrieval boundary before retrieved knowledge is combined with model reasoning.
+> **PASS — 3/3 automated tests**
+
+The complete regression suite passed:
+
+> **PASS — 25/25 automated tests**
+
+This verified the first Foundation reasoning boundary without requiring a real reasoning engine.
+
+Related:
+
+- [[Foundation Release]]
+- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+- [[ADR-006 Tiered Intelligence and Controlled Frontier Escalation]]
+
+---
+
+## 23rd August 2026 — Foundation 0.2 Vault Retrieval Boundary Established
+
+Foundation development moved next to the knowledge side of the architecture.
+
+The objective was to give Sentinel controlled read-only access to the operator's Obsidian knowledge base without giving a reasoning model direct filesystem access.
+
+A `VaultAdapter` was introduced as the explicit boundary between Sentinel and the configured vault.
+
+The adapter was developed and verified independently before being connected to reasoning.
+
+It now supports:
+
+- safe reading of Markdown notes;
+- nested notes;
+- rejection of paths outside the configured vault;
+- recursive Markdown search;
+- case-insensitive matching;
+- note-path and content matching;
+- multiple search results;
+- empty-query rejection;
+- basic Obsidian wikilink resolution;
+- explicit path wikilinks;
+- alias and heading normalisation at note level;
+- ambiguity rejection;
+- wikilink extraction;
+- duplicate-link removal.
+
+A significant design clarification was made during this work.
+
+The Obsidian vault is intended to become Sentinel's broader knowledge base rather than a Project Sentinel-only datastore.
+
+Project Sentinel documentation may exist within the vault alongside lab infrastructure, penetration-testing knowledge, SOPs, previous engagements and other operator knowledge.
+
+The Sentinel software itself remains outside the vault.
+
+Focused Vault Adapter testing reached:
+
+> **PASS — 19/19 automated tests**
+
+The adapter remains deliberately read-only at this stage.
+
+It retrieves knowledge but does not decide what knowledge should enter a reasoning context.
+
+Related:
+
+- [[Foundation Release]]
+- [[ADR-001 Knowledge First]]
+- [[ADR-002 Local First]]
+- [[ADR-007 Local Reference Corpus and Provenance-Aware Retrieval]]
+
+---
+
+## 23rd August 2026 — Foundation 0.2 Context Manager Established
+
+With vault retrieval working independently, a `ContextManager` was introduced to separate **retrieval** from **context selection**.
+
+This boundary answers a different question from the Vault Adapter.
+
+The Vault Adapter determines how Sentinel safely retrieves knowledge.
+
+The Context Manager determines which retrieved knowledge is allowed into the current working context.
+
+The first implementation deliberately remains bounded.
+
+It:
+
+- accepts an intentional query;
+- retrieves matching vault notes;
+- preserves source paths;
+- follows one level of explicit wikilinks;
+- avoids duplicate notes;
+- records missing or ambiguous links as unresolved;
+- enforces a configurable maximum number of notes;
+- does not recursively crawl the wider vault.
+
+This avoids an early design in which one relevant note could cause uncontrolled expansion through large portions of the knowledge base.
+
+The limit is currently note-based rather than token-based.
+
+That is an implementation choice rather than a permanent architectural requirement.
+
+Future Context Manager strategies may use token budgets, relevance scoring, semantic retrieval, current engagement state or other signals while preserving the same responsibility boundary.
+
+Focused Context Manager testing passed:
+
+> **PASS — 10/10 automated tests**
 
 Related:
 
 - [[Foundation Release]]
 - [[Architecture]]
 - [[Core Components]]
-- [[Intelligence Routing and Response Lifecycle]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+- [[ADR-001 Knowledge First]]
 
 ---
 
-## Development Logging Principle
+## 23rd August 2026 — Foundation 0.2 Retrieval-to-Reasoning Pipeline Verified
 
-Log constraints when they influence a meaningful decision or development direction; do not log every inconvenience.
+A `ReasoningService` was introduced to connect the Context Manager to the previously verified Model Gateway.
 
-The Development Log explains **what happened and why it mattered**. Git remains the detailed record of **what changed in the source code**.
+This completes the first end-to-end retrieval-to-reasoning boundary.
+
+The Reasoning Service:
+
+- accepts the operator query;
+- requests bounded working context;
+- preserves the query;
+- includes retrieved note content;
+- includes source paths;
+- exposes unresolved vault relationships;
+- constructs a model-facing prompt;
+- passes that prompt through the Model Gateway;
+- returns both the working context and the provider response.
+
+This keeps model-facing formatting outside the Vault Adapter and Context Manager while preventing the Model Gateway from becoming responsible for knowledge retrieval.
+
+The resulting architecture is:
+
+```text
+Operator Query
+      |
+      v
+Context Manager
+      |
+      v
+Vault Adapter
+      |
+      v
+Bounded Working Context
+      |
+      v
+Reasoning Service
+      |
+      v
+Model Gateway
+      |
+      v
+Model Provider
