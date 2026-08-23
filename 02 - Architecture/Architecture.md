@@ -2,466 +2,557 @@
 
 ## Purpose
 
-Project Sentinel is a modular, local-first operating environment for learning and practising professional penetration testing.
+Project Sentinel is a modular, local-first AI assistant for authorised penetration-testing workflows and home-lab operations.
 
-At its centre is an AI assistant that provides reasoning, knowledge retrieval, workflow support and documentation assistance while preserving the operator's judgement, methodology and learning.
+Its role is to help the operator prepare, reason, retrieve knowledge, follow established procedures, capture evidence and maintain structured documentation.
 
-Its role is to help the operator prepare, reason, retrieve knowledge, follow established procedures, capture evidence and maintain structured documentation. Sentinel supports the operator throughout the workflow without silently taking control of the assessment.
-
----
-
-# Project and Application Naming
-
-**Project Sentinel** is the overarching project, encompassing the documentation, software, infrastructure and supporting knowledge.
-
-**Sentinel** is the application and software system produced by the project. Its central control layer is the **Sentinel Agent Runtime**.
-
-The Sentinel source repository remains separate from the Obsidian project vault. Development phases such as Phase 0 represent stages in the evolution of the same application rather than separate applications or repositories.
+Sentinel must support the operator without silently taking control of the assessment.
 
 ---
 
-# Architectural Principles
+## Project and Application Naming
 
-- **Local first** — Sensitive notes, evidence, credentials and laboratory context remain local unless explicitly shared.
-    
-- **Operator controlled** — The operator approves meaningful actions, particularly commands, scans, file changes and external requests.
-    
-- **Modular** — Voice, reasoning, retrieval, tools, displays and storage remain replaceable components.
-    
-- **Knowledge centred** — The Obsidian vault is the primary source of durable project knowledge.
-    
-- **Continuity preserving** — Persistent memory and learned interaction history remain independent of any individual model or hardware generation.
-    
-- **Continuously present** — Sentinel maintains awareness of the current working session, preserving context and continuity whilst reducing cognitive load, without replacing the operator's judgement.
-    
-- **Procedure aware** — Sentinel follows documented SOPs and established methodology rather than improvising every workflow.
-    
-- **Evidence preserving** — Commands, outputs, timestamps, findings and decisions are captured in a repeatable structure.
-    
-- **Capability separated** — Advisory functions remain distinct from functions that execute commands or modify systems.
-    
-- **Fail safe** — Unavailable models, tools or services should degrade functionality rather than corrupt notes or trigger unsafe actions.
-    
+**Project Sentinel** is the overarching engineering project, encompassing its architecture, documentation, software and supporting infrastructure.
+
+**Sentinel** is the Python software application being developed as part of Project Sentinel.
+
+The Sentinel source repository remains separate from the Obsidian knowledge base.
+
+Project Sentinel documentation may exist within the wider Obsidian knowledge environment from which Sentinel retrieves operator-controlled knowledge.
+
+Development labels such as **Phase 0.1** and **Foundation 0.3** represent development increments rather than semantic software versions.
 
 ---
 
-# High-Level Architecture
+## Architectural Principles
 
-Sentinel's workflow and documentation support are cross-cutting responsibilities rather than a separate autonomous subsystem. The Orchestrator, Knowledge and Memory Layer, Capability Layer, and Logging and Evidence Layer work together to maintain context, surface relevant methodology and knowledge, reduce unnecessary workflow friction, and capture useful documentation and evidence as work progresses.
+- **Local first** — sensitive notes, evidence, credentials and lab context remain local unless deliberately shared.
+- **Operator controlled** — meaningful state changes and executable actions remain under Sentinel and operator control.
+- **Modular** — interfaces, reasoning models, retrieval, tools, displays and persistence remain replaceable.
+- **Knowledge centred** — the Obsidian vault is a primary durable knowledge source.
+- **Procedure aware** — Sentinel should use documented SOPs and methodology rather than improvise every workflow.
+- **Evidence preserving** — observations, reasoning, outputs and decisions should eventually be capturable in repeatable form.
+- **Capability separated** — advisory reasoning is distinct from execution authority.
+- **Context bounded** — model context should be deliberately selected rather than filled indiscriminately.
+- **Fail safe** — unavailable models or integrations should degrade functionality rather than corrupt state or trigger unsafe actions.
 
-The purpose of this coordination is to reduce cognitive overhead around the operator's work without reducing the operator's responsibility for reasoning, judgement or decisions.
+---
+
+## High-Level Architecture
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │                        Operator                              │
-│          Voice · Keyboard · Dashboard · Approval             │
+│           Keyboard · Voice · Future Interfaces               │
 └──────────────────────────────┬───────────────────────────────┘
                                │
 ┌──────────────────────────────▼───────────────────────────────┐
 │                    Interaction Layer                         │
-│  Speech-to-text · Text input · Notifications · Displays      │
+│       CLI current · Voice later · Displays later             │
 └──────────────────────────────┬───────────────────────────────┘
                                │
 ┌──────────────────────────────▼───────────────────────────────┐
-│                   Sentinel Orchestrator                      │
-│ Agent runtime · State · Planning · Context assembly          │
-│ Response coordination · Policy requests                      │
+│               Session / Coordination Layer                   │
+│  SentinelSession · Intent · Context · Response coordination  │
 └───────────────┬──────────────────────┬───────────────────────┘
                 │                      │
 ┌───────────────▼──────────────┐  ┌────▼───────────────────────┐
-│     Knowledge and Memory     │  │       Capability Layer     │
-│  Obsidian vault · Retrieval  │  │  Plugins · Lab adapters    │
-│  SOPs · Decisions · Sessions │  │  Read-only and active tools│
+│ Knowledge / Context Path     │  │ Control / Capability Path  │
+│ Vault Adapter                │  │ Agent Runtime              │
+│ Context Manager              |  │ Planner                    │
+│ Reasoning Service            │  │ Policy & Approval          │
+│ Model Gateway                │  │ Capability Registry        │
 └───────────────┬──────────────┘  └────┬───────────────────────┘
                 │                      │
+┌───────────────▼──────────────┐       │
+│ Reasoning Provider           │       │
+│ llama.cpp / local model      │       │
+└───────────────┬──────────────┘       │
+                │                      │
 ┌───────────────▼──────────────────────▼───────────────────────┐
-│                      Lab Environment                         │
-│  MacBook · Kali VM · Proxmox · Targets · Network services    │
+│                       Lab Environment                        │
+│  Mac · Kali · Proxmox · Targets · Network services           │
 └──────────────────────────────┬───────────────────────────────┘
                                │
 ┌──────────────────────────────▼───────────────────────────────┐
-│                 Logging and Evidence Layer                   │
-│ Audit log · Command history · Tool output · Findings         │
-│ Session records · Evidence · Error records                   │
+│                  Logging and Evidence Layer                  │
+│       Future audit · evidence · durable session records      │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-# Core Layers
+## Current Foundation Implementation
 
-## 1. Interaction Layer
+As of 23rd August 2026, the first complete local reasoning path is implemented and manually verified.
 
-Provides the interfaces through which the operator communicates with Sentinel.
+```text
+Operator
+    ↓
+Sentinel CLI
+    ↓
+SentinelSession
+    ↓
+Context Manager
+    ↓
+Vault Adapter
+    ↓
+Bounded Working Context
+    ↓
+Reasoning Service
+    ↓
+Model Gateway
+    ↓
+LlamaCppProvider
+    ↓
+llama.cpp
+    ↓
+Qwen3 1.7B
+    ↓
+Sentinel Response
+```
 
-Initial interfaces include:
+The Phase 0 execution/control architecture remains independently available.
 
-- text-based interaction;
-    
-- voice input and spoken responses;
-    
-- one or more displays for notes, status, evidence and task context;
-    
-- explicit approval prompts for controlled actions.
-    
-
-The Interaction Layer contains no penetration-testing logic. Its responsibility is to receive requests and present results.
-
----
-
-## 2. Sentinel Orchestrator
-
-The central coordination service.
-
-The Orchestrator contains the **Agent Runtime**: the control loop that maintains engagement state, requests or produces a proposed next action, submits that action for policy evaluation, coordinates operator approval where required, invokes an approved capability and records the resulting state change.
-
-The Agent Runtime is independent of the reasoning model. Sentinel can therefore validate its control behaviour with deterministic planners, simulated capabilities or mock providers before a local language model is introduced.
-
-Responsibilities include:
-
-- identifying the operator's intent;
-    
-- assembling relevant context from the current session;
-    
-- retrieving knowledge from the vault;
-    
-- selecting the appropriate reasoning tier, model or capability;
-    
-- distinguishing advice from execution;
-    
-- requesting policy decisions where required;
-    
-- coordinating multi-step workflows;
-    
-- returning results to the chosen interface;
-    
-- forwarding significant events to the logging layer.
-    
-
-The Orchestrator coordinates behaviour. It should remain lightweight, with capability-specific logic implemented by plugins and adapters.
+The model does not bypass it.
 
 ---
 
-## 3. Model Layer
+## Core Layers
 
-Provides language understanding, reasoning, summarisation and structured output through replaceable providers.
+### 1. Interaction Layer
 
-Sentinel uses three logical intelligence tiers:
+The Interaction Layer provides ways for the operator to communicate with Sentinel.
 
-- **Local Fast** — default routine interaction, retrieval support and low-complexity reasoning;
-- **Local Reasoning** — stronger local analysis for difficult tasks that should remain inside the local trust boundary;
-- **Frontier** — optional approved remote reasoning for exceptional problems where additional capability is justified.
+The current interface is a terminal CLI.
 
-The tiers describe roles rather than fixed model products. Models may be upgraded or replaced without changing Sentinel's surrounding architecture.
+It supports two interaction forms.
 
-The Model Gateway and Orchestrator select a tier according to task requirements and policy. Frontier escalation is a controlled data-egress event: the Context Manager constructs a bounded reasoning package containing only approved context. Frontier receives no implicit web, laboratory, tool or vault access.
+Explicit slash commands perform deterministic operations:
 
-A Frontier reasoning package should separate:
+```text
+/target
+/objective
+/phase
+/observe
+/status
+/search
+/open
+/ask
+```
 
-- objective evidence and observations;
-- actions already performed;
-- relevant retrieved knowledge;
-- Sentinel's current local analysis and confidence;
-- unresolved questions and the requested independent review.
+Ordinary text is treated as a reasoning request.
 
-Local hypotheses are labelled as unverified so that Frontier can challenge them rather than inherit them as facts.
+This distinction prevents casual conversation from silently becoming authoritative state mutation.
 
-Models never receive unrestricted access to tools. Model responses are treated as analysis, not authority, and are processed by Sentinel before they can affect durable memory or knowledge.
+Future interfaces may include:
 
-Models reason.
+- voice;
+- desktop UI;
+- multi-monitor displays;
+- local web UI.
 
-The Agent Runtime controls the decision cycle.
+The Interaction Layer should remain thin.
 
-The Orchestrator coordinates.
-
-The Policy Engine authorises.
-
-Capabilities execute.
-
----
-
-## 4. Knowledge and Memory Layer
-
-Uses the Obsidian vault as the durable knowledge base.
-
-Knowledge is treated as a first-class asset.
-
-Models, tools and implementations are intentionally replaceable.
-
-The accumulated knowledge, documentation and engineering decisions are not.
-
-Primary knowledge domains include:
-
-- vision;
-    
-- requirements;
-    
-- architecture;
-    
-- decision records;
-    
-- laboratory infrastructure;
-    
-- Standard Operating Procedures;
-    
-- reusable penetration-testing knowledge;
-    
-- machine documentation;
-    
-- session records;
-    
-- persistent interaction memory;
-    
-- learned operator preferences and shared interaction history;
-    
-- Sentinel's factual development history;
-    
-- future ideas and capabilities.
-    
-
-Technical knowledge and experiential memory remain separate information domains but may be retrieved together when relevant.
-
-Externally authored reference material forms a separate **Reference Corpus** rather than being copied wholesale into curated knowledge. The corpus may contain comprehensive approved authoritative documentation and selectively retained high-value specialist research. It is machine-managed outside the Obsidian vault and retains source provenance, version/freshness metadata and lifecycle state.
-
-Reference, Knowledge, Memory and Evidence are distinct information classes. Retrieval may combine them when relevant, but their provenance and authority must remain visible to the Context Manager and reasoning layer. See [[ADR-007 Local Reference Corpus and Provenance-Aware Retrieval]].
-
-Persistent memory is managed independently of the active language model as described in [[Long-Term Memory and Identity]].
-
-Model responses pass through Sentinel-owned response processing. Useful material may be classified as:
-
-- working context for the current task;
-- episodic memory describing what happened and why;
-- reusable knowledge candidates requiring provenance and promotion;
-- transient or duplicated material that should not be retained.
-
-The operator may explicitly override classification with instructions to retain, promote, localise or discard information.
-
-Retrieval should favour links and source references rather than duplicated content.
+It passes requests into Sentinel services rather than owning pentesting logic or session state.
 
 ---
 
-## 5. Capability Layer
+### 2. Session and Coordination Layer
 
-Contains replaceable plugins and adapters that expose narrowly defined capabilities.
+The current `SentinelSession` owns operator-facing live session context.
 
-Each capability declares:
+It wraps the proven `EngagementState` and adds the current objective.
 
-- purpose;
-    
-- required inputs;
-    
-- permitted operations;
-    
-- approval requirements;
-    
-- expected outputs;
-    
-- logging behaviour;
-    
-- failure behaviour.
-    
+The session currently represents:
 
-Capabilities remain intentionally independent of the language model.
-
----
-
-## 6. Lab Integration Layer
-
-Provides controlled access to the laboratory.
-
-Initial integrations include:
-
-- MacBook Pro;
-    
-- Kali Linux VM;
-    
-- Dell OptiPlex running Proxmox;
-    
-- authorised laboratory targets;
-    
-- Obsidian via local storage and SSHFS;
-    
-- approved scripts stored on Kali.
-    
-
-Connections should use documented trust boundaries, restricted permissions and appropriate authentication.
-
----
-
-## 7. Logging and Evidence Layer
-
-Creates an auditable record of significant activity.
-
-Where appropriate, it records:
-
-- operator requests;
-    
-- Sentinel recommendations;
-    
-- approvals and denials;
-    
-- commands executed;
-    
-- timestamps;
-    
-- target context;
-    
-- tool output locations;
-    
-- generated documentation;
-    
+- target;
+- objective;
+- phase;
+- observations;
 - findings;
-    
-- errors.
-    
+- completed actions;
+- evidence.
 
-Conversation history, operational audit data and assessment evidence remain separate information domains.
+Interfaces receive immutable status snapshots rather than direct ownership of mutable state.
 
----
+The current session is in-memory only.
 
-# Control Levels
+Persistence remains future Foundation work.
 
-Sentinel capabilities are classified according to risk.
-
-|Level|Behaviour|Example|
-|--:|---|---|
-|0|Informational|Explain methodology|
-|1|Read local context|Search notes|
-|2|Prepare an action|Draft commands or checklists|
-|3|Execute bounded actions|Approved enumeration|
-|4|Sensitive actions|Exploitation or system modification|
-
-Level 4 actions always require explicit operator approval, validated scope and comprehensive logging.
+See [[Session Model]].
 
 ---
 
-# Data Flow
+### 3. Agent Runtime
 
-A typical interaction follows this sequence:
+The Agent Runtime remains the central control loop for executable behaviour.
 
-1. The operator submits a voice or text request.
-    
-2. The Interaction Layer creates a structured request.
-    
-3. The Orchestrator identifies intent.
-    
-4. Relevant project context is assembled.
-    
-5. Knowledge, SOPs and session information are retrieved.
-    
-6. The selected model produces reasoning or proposes an action.
-    
-7. Policy determines whether approval is required.
-    
-8. An approved capability performs the bounded task.
-    
-9. Results are returned to the operator.
-    
-10. Relevant evidence, documentation and audit records are updated.
-    
+It coordinates:
+
+- engagement state;
+- planning;
+- policy;
+- operator approval;
+- capability resolution;
+- execution;
+- completed-action recording.
+
+The Agent Runtime is independent of the reasoning model.
+
+This remains one of Project Sentinel's most important architectural invariants.
+
+> **Planning or reasoning does not create execution authority.**
 
 ---
 
-# Trust Boundaries
+### 4. Context Manager
+
+The Context Manager decides what information enters the current model-facing working context.
+
+It currently handles:
+
+- direct vault matches;
+- conversational query decomposition;
+- duplicate suppression;
+- directly linked knowledge;
+- unresolved links;
+- note-count limits;
+- a hard character-based context budget.
+
+The current model-content budget is 12,000 characters.
+
+This limit was introduced after live testing showed that note count alone could produce prompts larger than the configured model context window.
+
+The long-term Context Manager may additionally consider:
+
+- target relevance;
+- objective relevance;
+- methodology phase;
+- recency;
+- confidence;
+- information type;
+- semantic similarity;
+- source quality;
+- token budget.
+
+The model does not decide its own unrestricted context.
+
+---
+
+### 5. Knowledge and Memory Layer
+
+The Obsidian vault is intended to become Sentinel's broad operator-controlled durable knowledge base.
+
+Relevant domains may include:
+
+- Project Sentinel documentation;
+- lab infrastructure;
+- SOPs;
+- reusable pentesting knowledge;
+- machine and challenge notes;
+- previous engagements;
+- templates;
+- write-ups;
+- operator-curated technical knowledge.
+
+The first live Foundation test used only the Project Sentinel documentation directory as a controlled knowledge root.
+
+The broader Obsidian vault remains the intended retrieval scope.
+
+Durable Memory Manager behaviour is not yet implemented.
+
+---
+
+### 6. Vault Adapter
+
+The current Vault Adapter provides read-only local filesystem access to Markdown notes within a configured knowledge root.
+
+It supports:
+
+- nested Markdown retrieval;
+- recursive search;
+- path and content matching;
+- case-insensitive search;
+- safe relative-path reads;
+- prevention of escape outside the configured root;
+- basic Obsidian wikilink resolution;
+- alias and heading normalisation;
+- ambiguity detection;
+- wikilink extraction.
+
+The adapter does not currently create or modify vault files.
+
+Write operations should be added separately with their own permissions and tests.
+
+---
+
+### 7. Reasoning Service
+
+The Reasoning Service prepares selected context for the model.
+
+It combines:
+
+- operator query;
+- read-only session snapshot;
+- retrieved knowledge;
+- provenance;
+- unresolved links.
+
+Current prompt sections are deliberately explicit:
+
+```text
+OPERATOR QUERY
+
+CURRENT SESSION
+
+RETRIEVED KNOWLEDGE
+
+UNRESOLVED VAULT LINKS
+```
+
+This prevents live engagement state and durable knowledge from being treated as indistinguishable information classes.
+
+---
+
+### 8. Model Layer
+
+The Model Layer provides language reasoning, explanation and synthesis.
+
+The architecture supports interchangeable providers.
+
+The first real Local Fast proving path uses:
+
+```text
+ModelGateway
+    ↓
+LlamaCppProvider
+    ↓
+llama.cpp
+    ↓
+Qwen3 1.7B Q4_K_M
+```
+
+The model server is currently bound to:
+
+```text
+127.0.0.1:8080
+```
+
+and therefore remains local to the development Mac.
+
+The small Qwen deployment currently runs with model reasoning disabled to prioritise concise visible answers.
+
+This is a deployment choice rather than a permanent reasoning policy.
+
+Future tiers remain:
+
+- Local Fast;
+- Local Reasoning;
+- Frontier.
+
+Frontier remains optional and explicitly controlled.
+
+---
+
+### 9. Capability Layer
+
+The Capability Layer contains explicitly registered executable behaviour.
+
+Current Phase 0 capabilities are simulated and bounded.
+
+A proposed action can execute only if it:
+
+1. passes policy;
+2. receives required operator approval;
+3. resolves to a registered capability.
+
+The model does not gain direct access to capabilities through the reasoning path.
+
+Future capabilities may include:
+
+- read-only lab checks;
+- Kali agent operations;
+- evidence handling;
+- report generation;
+- workspace assistance.
+
+Each should preserve narrow contracts and explicit authority.
+
+---
+
+### 10. Lab Integration Layer
+
+The long-term system will interact with the home lab through controlled interfaces.
+
+Relevant systems include:
+
+- operator Mac;
+- Dell OptiPlex Proxmox host;
+- Kali environment;
+- authorised training or lab targets;
+- networking infrastructure;
+- Raspberry Pi services where relevant.
+
+Knowledge of a system should not automatically imply authority over that system.
+
+Future network segmentation and trust boundaries should preserve that distinction.
+
+---
+
+### 11. Logging and Evidence Layer
+
+Future operational logging should distinguish:
+
+- conversation;
+- session state;
+- model reasoning results;
+- audit events;
+- evidence;
+- raw tool output;
+- durable knowledge.
+
+The current implementation does not yet provide the final Audit Logger or Evidence Manager.
+
+Tests, console output and Git history remain development evidence rather than the eventual operational logging architecture.
+
+---
+
+## Control Levels
+
+Sentinel capabilities should remain classifiable by risk.
+
+| Level | Behaviour | Example |
+|---|---|---|
+| 0 | Informational only | Explain methodology |
+| 1 | Read local context | Search notes or inspect saved output |
+| 2 | Prepare an action | Generate a command or checklist |
+| 3 | Execute a bounded action with approval | Run authorised enumeration |
+| 4 | Sensitive or high-impact action | Modify systems, exploit a target or handle credentials |
+
+Level 4 actions require explicit control and detailed logging.
+
+Some behaviours may remain permanently manual.
+
+---
+
+## Data Flow
+
+A current reasoning request follows this path:
+
+1. The operator enters natural language through the CLI.
+2. The CLI passes the request to the Reasoning Service.
+3. The Context Manager retrieves relevant vault material.
+4. The Context Manager enforces context limits.
+5. The Reasoning Service obtains a read-only session snapshot.
+6. Session and retrieved knowledge are clearly separated in the model prompt.
+7. The Model Gateway delegates generation through the configured provider.
+8. The local provider sends the bounded request to `llama.cpp`.
+9. The local model returns a response.
+10. Sentinel presents the response and retrieved source paths.
+
+A future executable request additionally enters the Agent Runtime, policy and capability path rather than allowing the model to execute directly.
+
+---
+
+## Trust Boundaries
 
 Key trust boundaries include:
 
-- operator input versus model output;
-    
+- operator instruction versus model interpretation;
+- Sentinel state versus model context;
+- durable vault content versus temporary working context;
+- Sentinel application versus local inference runtime;
 - local models versus remote providers;
-    
-- Sentinel versus Kali and Proxmox;
-    
-- trusted laboratory systems versus assessment targets;
-    
-- durable vault knowledge versus temporary model context;
-    
-- read-only capabilities versus execution capabilities;
-    
-- operational logs versus assessment evidence.
-    
+- trusted lab infrastructure versus assessment targets;
+- read-only retrieval versus write capabilities;
+- reasoning proposals versus executable capabilities;
+- operational logs versus sensitive evidence.
 
-Every integration should clearly define authentication, authorisation, logging and revocation.
+Each integration should document what crosses its boundary and what authority is granted.
 
 ---
 
-# Initial Deployment
+## Initial Deployment Shape — Current
 
-Development begins with a pre-model prototype before the Foundation Release.
-
-## Phase 0 — Agent Runtime Prototype
+The current usable Foundation deployment is:
 
 ```text
-MacBook Pro
-├── Sentinel Interface
-├── Agent Runtime
-├── Engagement State
-├── Deterministic Planner
-├── Policy and Approval
-├── Simulated Capability Registry
-└── Tests
+Mac
+├── Sentinel Python application
+│   ├── CLI
+│   ├── SentinelSession
+│   ├── Context Manager
+│   ├── Vault Adapter
+│   ├── Reasoning Service
+│   ├── Model Gateway
+│   └── LlamaCppProvider
+│
+├── llama.cpp server
+│   └── Qwen3 1.7B Q4_K_M
+│
+└── Local Obsidian knowledge root
+
+Separate lab systems
+├── Proxmox
+├── Kali
+└── authorised targets
 ```
 
-Phase 0 validates Sentinel's control architecture without requiring the dedicated Sentinel hardware, a local language model or live offensive tooling.
-
-## Foundation Release
-
-```text
-MacBook Pro / Sentinel Host
-├── Sentinel Interface
-├── Orchestrator and Agent Runtime
-├── Configurable Local Model
-├── Vault Retrieval
-└── Policy and Audit
-
-Kali VM
-├── Restricted Agent
-├── Approved Scripts
-├── Tool Output
-└── SSH Control Channel
-
-Proxmox
-└── Read-only Status Integration
-```
-
-Execution begins with a small allowlist of low-risk operations.
-
-Automation expands only after approval, logging and recovery behaviour have been proven reliable.
-
-The implementation sequence is defined in [[Phase 0 - Agent Runtime Prototype]] and [[Foundation Release]].
+The model runtime may later move to another local machine without requiring the rest of Sentinel to be redesigned.
 
 ---
 
-# Non-Goals
+## Non-Goals for the Current Foundation Implementation
 
-The initial architecture does **not** attempt to provide:
-
-- autonomous penetration testing;
-    
-- unrestricted shell access;
-    
+- fully autonomous penetration testing;
+- unrestricted shell access controlled by a model;
 - automatic exploitation;
-    
-- replacement of operator judgement;
-    
-- permanent cloud dependency;
-    
-- conversational memory as the primary knowledge store;
-    
-- model-owned identity or memory that cannot survive replacement.
-    
+- silent state mutation from ordinary conversation;
+- unrestricted vault writes;
+- dumping the entire knowledge base into every model request;
+- depending permanently on Qwen or llama.cpp;
+- replacing professional judgement;
+- building voice or graphical polish before the workflow is useful.
 
 ---
 
-# Relationship to the Project
+## Verification
 
-The [[Origin]] explains why Project Sentinel exists.
+Current complete automated regression baseline:
 
-The [[Vision]] defines the principles that guide it.
+> **PASS — 107/107 tests**
 
-The [[Requirements]] define what the system must be capable of doing.
+The first local session-aware, vault-grounded reasoning request has also been successfully completed manually.
 
-This document describes how those requirements are organised into a coherent architecture.
+---
 
-The implementation of that architecture is described in [[Core Components]].
+## Related Notes
 
+- [[Vision]]
+- [[Requirements]]
+- [[Core Components]]
+- [[Session Model]]
+- [[Foundation Release]]
+- [[Security Model]]
+- [[Standard Operating Procedures]]
+- [[Plugin Architecture]]
+- [[Hardware]]
+- [[Models]]
+
+---
+
+## Open Questions
+
+- What is the final broader Obsidian knowledge-root structure?
+- Should knowledge roots be scoped by domain while preserving global search?
+- What persistent Session Store format should be used?
+- When should the last active session automatically resume?
+- How should hypotheses, decisions and operator reasoning be represented?
+- What retrieval-ranking strategy should follow the current deterministic term search?
+- When should character budgeting become token-aware?
+- How should relevant sections be extracted from large notes?
+- What is the first safe vault write workflow?
+- What local model should eventually fill the Local Reasoning tier?
+- What is the minimum useful voice capture workflow?
+- How should credentials and sensitive evidence be separated from ordinary knowledge?

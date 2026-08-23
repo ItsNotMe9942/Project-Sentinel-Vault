@@ -1,19 +1,21 @@
 
 This log records meaningful events, constraints and discoveries encountered while building Project Sentinel.
 
-It is intentionally selective. Routine code changes belong in Git history; this document records context that may still help explain the project's evolution months or years later.
+It is intentionally selective.
+
+Routine code changes belong in Git history; this document records context that may still help explain the project's evolution months or years later.
 
 ---
 
 ## 15th August 2026 — Phase 0 Development Begins
 
-Development of the dedicated Sentinel hardware platform remains deferred because of current component cost and availability, particularly memory.
+Development of the dedicated Sentinel hardware platform remained deferred because of current component cost and availability, particularly memory.
 
-Rather than allow hardware availability to block the project, development begins with the hardware-independent control components of Sentinel.
+Rather than allow hardware availability to block the project, development began with the hardware-independent control components of Sentinel.
 
-This creates **Phase 0 — Agent Runtime Prototype**, beginning with **Phase 0.1 — Minimal Control Loop**.
+This created **Phase 0 — Agent Runtime Prototype**, beginning with **Phase 0.1 — Minimal Control Loop**.
 
-Phase 0.1 validates the basic control path using deterministic and simulated components:
+Phase 0.1 validated the basic control path using deterministic and simulated components:
 
 - engagement state;
 - proposed actions;
@@ -24,7 +26,9 @@ Phase 0.1 validates the basic control path using deterministic and simulated com
 - state updates;
 - basic automated policy tests.
 
-The hardware constraint did not become a permanent architectural requirement. Instead, it reinforced a more durable architectural principle: the Sentinel Agent Runtime should remain independent of the reasoning model and dedicated hardware platform so that control behaviour can be developed and tested separately.
+The hardware constraint did not become a permanent architectural requirement.
+
+Instead, it reinforced a more durable architectural principle: the Sentinel Agent Runtime should remain independent of the reasoning model and dedicated hardware platform so that control behaviour can be developed and tested separately.
 
 This principle is recorded in [[ADR-005 Agent Runtime Independent of Reasoning Model]].
 
@@ -42,56 +46,37 @@ Related:
 
 The standalone Phase 0.1 Python prototype was reviewed against the documented Agent Runtime architecture and exercised through its initial automated and manual control-loop tests.
 
-The initial policy suite passed **2/2 tests**. Manual verification also demonstrated the approved-action path, operator-decline path and denial of a scoped action when no target is identified.
+The initial policy suite passed **2/2 tests**.
 
-The prototype therefore satisfied the eight Phase 0.1 success criteria at prototype level. Phase 0 remained in progress, with Phase 0.2 intended to continue the move toward structured state and explicitly registered bounded capabilities.
+Manual verification also demonstrated:
 
-Testing also exposed a prototype limitation: the deterministic planner derived its HTTP recommendation from raw observation text without consulting completed actions, allowing repeated runtime steps to recommend `enumerate_http` after that action had already been recorded.
+- approved-action behaviour;
+- operator decline;
+- denial of a scoped action when no target is identified.
 
-Detailed test evidence is recorded in [[Phase 0.1 - Minimal Control Loop Test Record]].
+Testing exposed an important prototype limitation.
 
-Related:
+The deterministic planner derived its HTTP recommendation from raw observation text without consulting completed actions, allowing repeated runtime steps to recommend `enumerate_http` after that action had already been recorded.
 
-- [[Phase 0 - Agent Runtime Prototype]]
-- [[Core Components]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+Detailed evidence is recorded in [[Phase 0.1 - Minimal Control Loop Test Record]].
 
 ---
 
 ## 17th August 2026 — Phase 0.1 Planner Fix and Test Baseline Expanded
 
-The repeated `enumerate_http` recommendation identified during the initial Phase 0.1 verification was reproduced, corrected and regression-tested.
+The repeated `enumerate_http` recommendation was reproduced, corrected and regression-tested.
 
-`RuleBasedPlanner` now consults `actions_completed` before proposing `enumerate_http`. Once HTTP enumeration has been recorded, the planner falls back to `review_observations` rather than recommending the same action again.
+`RuleBasedPlanner` was updated to consult `actions_completed` before proposing `enumerate_http`.
 
-Automated coverage was expanded from the initial **2/2 policy tests** to **10/10 passing tests** across planner, policy, runtime and engagement-state behaviour.
+Once HTTP enumeration has been recorded, the planner falls back to `review_observations`.
 
-The expanded suite now verifies:
+Automated coverage expanded to:
 
-- HTTP observations produce an `enumerate_http` recommendation;
-- completed HTTP enumeration is not recommended repeatedly;
-- non-HTTP observations fall back to `review_observations`;
-- actions requiring scope are denied when no target is identified;
-- offensive actions require operator approval;
-- approved runtime actions are recorded;
-- declined runtime actions are not recorded;
-- policy-denied actions do not prompt for approval or mutate completed actions;
-- observations are recorded in engagement state;
-- completed actions are recorded in engagement state.
+> **PASS — 10/10 tests**
 
-The approval, decline and no-target denial paths were also re-exercised manually through the CLI.
+The approval, decline and no-target denial paths were re-exercised manually.
 
-This establishes a stronger Phase 0.1 regression baseline before Phase 0.2 begins. The planner remains intentionally simple and rule-based; richer relationships between observations, findings, evidence and completed actions remain Phase 0.2 work.
-
-Detailed test evidence is recorded in [[Phase 0.1 - Minimal Control Loop Test Record]].
-
-Related:
-
-- [[Phase 0 - Agent Runtime Prototype]]
-- [[Core Components]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+This created a stronger regression baseline before Phase 0.2.
 
 ---
 
@@ -99,120 +84,91 @@ Related:
 
 Phase 0.2 began with the first structured-state increment.
 
-A minimal `Observation` model was introduced with a human-readable description and optional service, port and protocol metadata, and `EngagementState` was updated to represent observations as structured objects.
+A minimal `Observation` model was introduced containing:
 
-The model deliberately remains general rather than service-specific so that future observations can represent broader engagement knowledge without requiring network-service metadata.
+- human-readable description;
+- optional service;
+- optional port;
+- optional protocol.
 
-Parsing raw operator or tool output remains outside the state model.
+`EngagementState` was updated to represent observations as structured objects.
 
-The focused state suite passed **3/3 tests**, including coverage for both service metadata and a description-only observation.
+The model remained deliberately general.
 
-The full regression suite also passed **11/11 tests**, but review identified an important transitional detail: Python type hints are not enforced at runtime, so existing planner and runtime tests could still pass raw strings into `add_observation`.
-
-The structured state model was therefore established but not yet integrated end-to-end.
-
-The next increment was to migrate the planner and its tests from raw text matching to structured observation fields before changing the CLI input path.
+Unknown observations could still exist without network-service metadata.
 
 ### Structured Planner Migration
 
 The rule-based planner was migrated from raw observation-text matching to structured observation fields.
 
-HTTP enumeration is now proposed when an `Observation` explicitly identifies an HTTP or HTTPS service rather than when arbitrary observation text happens to contain `http`.
+HTTP enumeration became dependent on explicit service metadata rather than arbitrary text containing the word `http`.
 
-A regression test was added to verify that human-readable description text alone does not trigger HTTP enumeration.
-
-This establishes an early distinction between descriptive context and structured state intended for machine reasoning.
-
-The planner suite passed **4/4 tests**.
-
-Initial full-suite testing exposed three runtime tests that still constructed observations as raw strings. Updating those test fixtures to use the new `Observation` model restored the full suite to **12/12 passing tests** without requiring changes to `runtime.py`.
-
-This confirmed that the structured observation model had reached the planner/runtime boundary successfully.
-
-The remaining Phase 0.1 input path still needed to be migrated so that operator input was converted into structured observations before entering `EngagementState`.
+A regression test verified that descriptive text alone does not trigger HTTP enumeration.
 
 ### Observation Parser Introduced
 
-A dedicated observation parsing boundary was introduced so raw operator input could be converted into structured `Observation` objects before entering `EngagementState`.
+A dedicated parser boundary converted raw operator input into structured `Observation` objects.
 
-The initial parser remained deliberately narrow.
+The parser remained deliberately narrow.
 
-It recognises simple service observations in the form `<port>/<protocol> open <service>` and preserves other non-empty input as a description-only observation rather than discarding it.
+It recognised simple service observations in the form:
 
-This keeps parsing separate from the interface, state model and planner, preserving clear component responsibilities while allowing future parser strategies to evolve independently.
+```text
+<port>/<protocol> open <service>
+```
 
-Focused parser tests passed **4/4**, and the full regression suite passed **16/16**.
-
-The next increment was to integrate `main.py` with the parser so operator input followed the complete structured path from input to planner.
+Unknown but non-empty input was preserved as a description-only observation.
 
 ### Structured State Increment Completed
 
-The first major Phase 0.2 structured-state increment was then integrated end-to-end.
+Raw operator input was then integrated through the complete structured path.
 
-Raw operator input is parsed into structured `Observation` objects before entering `EngagementState`, and the planner reasons over structured observation fields rather than raw text matching.
-
-Unknown but non-empty observations are preserved as description-only observations rather than being discarded or incorrectly interpreted.
-
-The CLI handles empty targets and empty observations cleanly, and policy messaging was made phase-independent.
-
-The full unit test suite passed on the local development environment.
+The planner reasoned over structured observations while the interface, parser and state model remained separate responsibilities.
 
 This completed the structured-state portion of Phase 0.2.
-
-The next design increment was the capability registry, replacing ad-hoc simulated execution with explicit, bounded capabilities.
-
-Related:
-
-- [[Phase 0 - Agent Runtime Prototype]]
-- [[Core Components]]
 
 ---
 
 ## 21st August 2026 — Phase 0.2 Capability Registry and Phase 0 Completion
 
-With the structured-state path integrated end-to-end, Phase 0.2 moved to its second major concern: replacing ad-hoc simulated execution with explicitly registered bounded capabilities.
-
-The design separates three responsibilities.
+Phase 0.2 next replaced ad-hoc simulated execution with explicitly registered bounded capabilities.
 
 A `Capability` provides a stable description of executable behaviour.
 
 A `CapabilityRegistry` owns the set of capabilities deliberately available to Sentinel.
 
-The existing Agent Runtime remains responsible for coordinating planning, policy and operator approval.
+The Agent Runtime remains responsible for:
+
+- planning;
+- policy;
+- approval;
+- execution coordination.
 
 Capability-specific behaviour remains outside the runtime.
 
-The registry uses structured capability definitions containing metadata and callable handlers rather than either a bare dictionary of functions or a capability inheritance hierarchy.
+The registry:
 
-Duplicate registrations are rejected and unregistered capability names do not resolve.
+- rejects duplicate registrations;
+- refuses unregistered capability resolution;
+- exposes only deliberately registered handlers.
 
-This preserves the principle that a proposed or approved action does not itself create executable authority.
+Approved actions execute only if a matching capability exists.
 
-The runtime was then integrated with the registry.
+Unavailable actions are not executed and are not recorded as completed.
 
-Approved actions execute only when a corresponding registered capability exists.
+The capability registry is injected into the runtime, avoiding hidden global capability state.
 
-Unavailable capabilities are not executed and are not recorded as completed.
+Phase 0 concluded with:
 
-The capability registry is injected into the runtime, preserving isolated testing and avoiding hidden global capability state.
+> **PASS — 22/22 automated tests**
 
-Phase 0.2 concluded with a complete **22/22 automated regression baseline** and successful manual verification of the primary execution paths.
+A formal Phase 0 completion review confirmed the control architecture.
 
-A formal Phase 0 completion review confirmed that the prototype satisfies the intended Phase 0 control architecture.
+**Phase 0 — Agent Runtime Prototype was declared complete at prototype level.**
 
-**Phase 0 — Agent Runtime Prototype was therefore declared complete at prototype level.**
-
-The most important invariant established during Phase 0 remains:
+The most important invariant remained:
 
 > **Planning does not create execution authority.**
-
-Related:
-
-- [[Phase 0 - Agent Runtime Prototype]]
-- [[Core Components]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-004 Human-Led, AI-Assisted]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
 
 ---
 
@@ -228,168 +184,641 @@ The implementation introduced:
 
 - `ModelRequest`;
 - `ModelResponse`;
-- a `ModelProvider` protocol;
+- `ModelProvider`;
 - `ModelGateway`;
-- fake-provider substitution for deterministic testing;
-- empty-prompt validation at the gateway boundary.
+- fake-provider substitution;
+- empty-prompt validation.
 
-This allows future Local Fast, Local Reasoning and controlled Frontier implementations to be exchanged without transferring state, policy or execution responsibility into a model-specific integration.
-
-The existing Phase 0 runtime remained unchanged.
+This allows reasoning engines to be exchanged without transferring state, policy or execution responsibility into model-specific integration.
 
 Focused Model Gateway testing passed:
 
-> **PASS — 3/3 automated tests**
+> **PASS — 3/3 tests**
 
-The complete regression suite passed:
+The full regression suite passed:
 
-> **PASS — 25/25 automated tests**
-
-This verified the first Foundation reasoning boundary without requiring a real reasoning engine.
-
-Related:
-
-- [[Foundation Release]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
-- [[ADR-006 Tiered Intelligence and Controlled Frontier Escalation]]
+> **PASS — 25/25 tests**
 
 ---
 
 ## 23rd August 2026 — Foundation 0.2 Vault Retrieval Boundary Established
 
-Foundation development moved next to the knowledge side of the architecture.
+Foundation development moved to the knowledge side of the architecture.
 
 The objective was to give Sentinel controlled read-only access to the operator's Obsidian knowledge base without giving a reasoning model direct filesystem access.
 
-A `VaultAdapter` was introduced as the explicit boundary between Sentinel and the configured vault.
+A `VaultAdapter` was introduced.
 
-The adapter was developed and verified independently before being connected to reasoning.
+It supports:
 
-It now supports:
-
-- safe reading of Markdown notes;
+- safe Markdown reads;
 - nested notes;
-- rejection of paths outside the configured vault;
+- rejection of paths outside the configured root;
 - recursive Markdown search;
 - case-insensitive matching;
-- note-path and content matching;
-- multiple search results;
+- path and content matching;
+- multiple results;
 - empty-query rejection;
 - basic Obsidian wikilink resolution;
-- explicit path wikilinks;
-- alias and heading normalisation at note level;
+- explicit path links;
+- alias and heading normalisation;
 - ambiguity rejection;
 - wikilink extraction;
 - duplicate-link removal.
 
-A significant design clarification was made during this work.
+A significant design clarification was recorded during this work.
 
 The Obsidian vault is intended to become Sentinel's broader knowledge base rather than a Project Sentinel-only datastore.
 
-Project Sentinel documentation may exist within the vault alongside lab infrastructure, penetration-testing knowledge, SOPs, previous engagements and other operator knowledge.
+Project Sentinel documentation may exist alongside:
+
+- lab infrastructure;
+- penetration-testing methodology;
+- SOPs;
+- previous engagements;
+- templates;
+- other technical knowledge.
 
 The Sentinel software itself remains outside the vault.
 
 Focused Vault Adapter testing reached:
 
-> **PASS — 19/19 automated tests**
-
-The adapter remains deliberately read-only at this stage.
-
-It retrieves knowledge but does not decide what knowledge should enter a reasoning context.
-
-Related:
-
-- [[Foundation Release]]
-- [[ADR-001 Knowledge First]]
-- [[ADR-002 Local First]]
-- [[ADR-007 Local Reference Corpus and Provenance-Aware Retrieval]]
+> **PASS — 19/19 tests**
 
 ---
 
 ## 23rd August 2026 — Foundation 0.2 Context Manager Established
 
-With vault retrieval working independently, a `ContextManager` was introduced to separate **retrieval** from **context selection**.
+A `ContextManager` was introduced to separate retrieval from context selection.
 
-This boundary answers a different question from the Vault Adapter.
+The Vault Adapter determines how Sentinel retrieves knowledge.
 
-The Vault Adapter determines how Sentinel safely retrieves knowledge.
+The Context Manager determines which knowledge enters working context.
 
-The Context Manager determines which retrieved knowledge is allowed into the current working context.
-
-The first implementation deliberately remains bounded.
-
-It:
+The initial Context Manager:
 
 - accepts an intentional query;
-- retrieves matching vault notes;
+- retrieves matching notes;
 - preserves source paths;
-- follows one level of explicit wikilinks;
+- follows one level of wikilinks;
 - avoids duplicate notes;
-- records missing or ambiguous links as unresolved;
-- enforces a configurable maximum number of notes;
-- does not recursively crawl the wider vault.
+- records missing or ambiguous links;
+- limits the number of context notes;
+- avoids recursive vault crawling.
 
-This avoids an early design in which one relevant note could cause uncontrolled expansion through large portions of the knowledge base.
+Focused testing passed:
 
-The limit is currently note-based rather than token-based.
-
-That is an implementation choice rather than a permanent architectural requirement.
-
-Future Context Manager strategies may use token budgets, relevance scoring, semantic retrieval, current engagement state or other signals while preserving the same responsibility boundary.
-
-Focused Context Manager testing passed:
-
-> **PASS — 10/10 automated tests**
-
-Related:
-
-- [[Foundation Release]]
-- [[Architecture]]
-- [[Core Components]]
-- [[ADR-001 Knowledge First]]
+> **PASS — 10/10 tests**
 
 ---
 
 ## 23rd August 2026 — Foundation 0.2 Retrieval-to-Reasoning Pipeline Verified
 
-A `ReasoningService` was introduced to connect the Context Manager to the previously verified Model Gateway.
-
-This completes the first end-to-end retrieval-to-reasoning boundary.
+A `ReasoningService` connected the Context Manager to the previously verified Model Gateway.
 
 The Reasoning Service:
 
-- accepts the operator query;
-- requests bounded working context;
+- accepts an operator query;
+- requests bounded context;
 - preserves the query;
-- includes retrieved note content;
-- includes source paths;
+- includes note content and source paths;
 - exposes unresolved vault relationships;
 - constructs a model-facing prompt;
-- passes that prompt through the Model Gateway;
-- returns both the working context and the provider response.
+- sends that prompt through the Model Gateway;
+- returns both context and response.
 
-This keeps model-facing formatting outside the Vault Adapter and Context Manager while preventing the Model Gateway from becoming responsible for knowledge retrieval.
+No real model was required to prove this path.
 
-The resulting architecture is:
+Focused Reasoning Service testing passed:
+
+> **PASS — 7/7 tests**
+
+The full regression suite reached:
+
+> **PASS — 61/61 tests**
+
+This established **Foundation 0.2 — Vault Retrieval and Context Pipeline**.
+
+---
+
+## 23rd August 2026 — Foundation Documentation Reconciled
+
+Before moving into the first usable CLI, the Project Sentinel vault was reconciled with the actual codebase.
+
+A naming distinction was formalised:
+
+- Phase and Foundation `0.x` labels represent development increments;
+- semantic software versions such as `v0.1.0` are reserved for future releases and are not currently in use.
+
+The Foundation roadmap, Development Log, Requirements terminology and Project Sentinel README were updated to reflect the actual state of development.
+
+This prevented the implementation from moving further ahead of its architectural record.
+
+---
+
+## 23rd August 2026 — Sentinel Session Boundary Established
+
+Development of the First Usable Local CLI began by introducing a dedicated session layer rather than placing workflow state directly in the terminal interface.
+
+`SentinelSession` wraps the existing `EngagementState`.
+
+It adds the current operator objective while preserving the Phase 0 state model.
+
+The initial session supports:
+
+- target;
+- objective;
+- phase;
+- structured observations;
+- free-form observations;
+- findings;
+- completed actions;
+- evidence.
+
+A frozen `SessionStatus` snapshot allows interfaces and reasoning components to inspect state without owning mutable state lists.
+
+This was an intentional architectural preparation for future interfaces.
+
+The design allows:
 
 ```text
-Operator Query
-      |
-      v
+CLI ─────┐
+         ├── SentinelSession
+Voice ───┘
+```
+
+rather than creating a terminal-specific state model.
+
+Focused session testing passed:
+
+> **PASS — 11/11 tests**
+
+The complete suite reached:
+
+> **PASS — 72/72 tests**
+
+---
+
+## 23rd August 2026 — First Usable Local CLI Implemented
+
+A persistent terminal CLI was introduced.
+
+The interface deliberately uses a hybrid interaction model.
+
+Explicit slash commands perform deterministic operations:
+
+```text
+/help
+/target
+/objective
+/phase
+/observe
+/status
+/search
+/open
+/ask
+/quit
+/exit
+```
+
+Ordinary text is treated as natural-language reasoning.
+
+This establishes a clear operator contract:
+
+> `/command` means perform an explicit Sentinel operation.
+
+> Ordinary text means reason about what was said.
+
+State changes remain explicit rather than being inferred from casual conversation.
+
+The CLI delegates state, retrieval and reasoning rather than implementing those responsibilities itself.
+
+Focused CLI testing initially introduced 18 tests.
+
+---
+
+## 23rd August 2026 — Natural-Language Retrieval Failure Exposes Literal Search Limitation
+
+The first CLI reasoning test asked:
+
+```text
+What does my vault say about Proxmox?
+```
+
+The test expected the Context Manager to retrieve a note containing `Proxmox`.
+
+It failed.
+
+The Vault Adapter was functioning correctly: its search behaviour was intentionally literal.
+
+The failure exposed that conversational retrieval coordination belonged above the Vault Adapter.
+
+Rather than weakening the test to ask only for `Proxmox`, the Context Manager was improved.
+
+It now:
+
+- tries the complete query first;
+- extracts meaningful search terms when no direct match exists;
+- removes common conversational filler;
+- searches useful terms;
+- combines results without duplicates.
+
+This preserved the Vault Adapter's simple retrieval responsibility while making conversational retrieval useful.
+
+The Context Manager suite reached:
+
+> **PASS — 12/12 tests**
+
+The CLI suite then passed:
+
+> **PASS — 18/18 tests**
+
+The complete regression suite reached:
+
+> **PASS — 92/92 tests**
+
+This was an important early demonstration that the architectural boundary held while an implementation assumption changed.
+
+---
+
+## 23rd August 2026 — Session-Aware Reasoning Integrated
+
+The next integration step connected live `SentinelSession` state into the reasoning path.
+
+Previously, the Reasoning Service knew:
+
+- the operator query;
+- retrieved vault knowledge.
+
+It did not yet know the current live engagement.
+
+The updated Reasoning Service receives the same `SentinelSession` instance used by the CLI.
+
+For each request it obtains a `SessionStatus` snapshot and builds a prompt containing:
+
+```text
+OPERATOR QUERY
+
+CURRENT SESSION
+
+RETRIEVED KNOWLEDGE
+
+UNRESOLVED VAULT LINKS
+```
+
+The current session includes:
+
+- target;
+- objective;
+- phase;
+- observations;
+- findings;
+- completed actions;
+- evidence.
+
+The session snapshot remains read-only from the model's perspective.
+
+Focused Reasoning Service testing reached:
+
+> **PASS — 9/9 tests**
+
+The complete suite reached:
+
+> **PASS — 94/94 tests**
+
+---
+
+## 23rd August 2026 — First Real Local Model Provider Implemented
+
+A real local provider was implemented behind the existing Model Gateway.
+
+`LlamaCppProvider` communicates with a local `llama.cpp` OpenAI-compatible endpoint.
+
+Provider responsibilities include:
+
+- translating `ModelRequest` into the HTTP request;
+- selecting the configured model;
+- handling connection failures;
+- handling HTTP failures;
+- validating JSON responses;
+- rejecting unexpected response structures;
+- returning `ModelResponse`.
+
+Focused provider testing passed:
+
+> **PASS — 8/8 tests**
+
+The complete regression suite reached:
+
+> **PASS — 102/102 tests**
+
+This proved the provider implementation without requiring a live model during automated testing.
+
+---
+
+## 23rd August 2026 — First Local Model Runtime Started
+
+`llama.cpp` was installed on the development Mac.
+
+The first proving model selected was:
+
+```text
+Qwen3 1.7B Q4_K_M
+```
+
+The model server was deliberately bound to:
+
+```text
+127.0.0.1:8080
+```
+
+rather than exposed on the wider network.
+
+A direct HTTP test successfully returned:
+
+```text
+Sentinel local model working
+```
+
+This independently proved:
+
+```text
+Mac
+ ↓
+llama.cpp
+ ↓
+Qwen3 1.7B
+ ↓
+local HTTP API
+```
+
+before Sentinel startup was connected to it.
+
+---
+
+## 23rd August 2026 — Real Provider Wired Into CLI
+
+The CLI startup path was updated to construct the full local reasoning stack.
+
+A single `SentinelSession` instance is shared between the CLI and Reasoning Service.
+
+The resulting startup path became:
+
+```text
+SentinelSession
+      │
+      ├── SentinelCLI
+      │
+      └── ReasoningService
+                ↓
+         ContextManager
+                ↓
+          ModelGateway
+                ↓
+        LlamaCppProvider
+```
+
+Tests explicitly verify that live state entered through the CLI reaches the model prompt.
+
+The CLI suite reached:
+
+> **PASS — 20/20 tests**
+
+The complete regression suite reached:
+
+> **PASS — 104/104 tests**
+
+---
+
+## 23rd August 2026 — First Live Model Requests Expose Context-Size Limitation
+
+The first real Sentinel model requests reached Qwen successfully but failed with HTTP 400 responses.
+
+The llama.cpp logs showed:
+
+```text
+request (8855 tokens) exceeds the available context size (8192 tokens)
+```
+
+and later:
+
+```text
+request (10239 tokens) exceeds the available context size (8192 tokens)
+```
+
+The provider, Model Gateway, Reasoning Service, session and retrieval path were all functioning.
+
+The failure was a context-management problem.
+
+The Context Manager limited the number of notes but not their total size.
+
+This demonstrated that:
+
+> **Five notes is not a meaningful context budget if those notes can each be very large.**
+
+Rather than simply increasing the model context window, Sentinel was changed to control its own context.
+
+A hard `max_context_chars` budget was added.
+
+The current default is:
+
+```text
+12,000 characters
+```
+
+The vault files themselves remain untouched.
+
+Only the temporary model-facing note content is truncated when the budget is exhausted.
+
+Three new Context Manager tests verify:
+
+- oversized-note truncation;
+- combined context limits;
+- invalid budget rejection.
+
+The complete regression suite reached:
+
+> **PASS — 107/107 tests**
+
+The subsequent real model prompt used approximately 2,149 tokens and fit comfortably inside the 8,192-token model context.
+
+---
+
+## 23rd August 2026 — Qwen Reasoning Budget Exposes Empty Visible Response
+
+After the context-size problem was corrected, the complete model request executed successfully but returned no visible Sentinel answer.
+
+The server logs showed exactly:
+
+```text
+512 generated tokens
+```
+
+which matched the provider's `max_tokens=512` allowance.
+
+The earlier direct model test had shown Qwen returning both:
+
+- `content`;
+- `reasoning_content`.
+
+The live request had therefore consumed the full generation allowance in model reasoning before producing a visible final response.
+
+For the first Local Fast proving configuration, the server was restarted with:
+
+```text
+--reasoning off
+```
+
+This allowed the small model to spend its response budget on visible operator output.
+
+This is a deployment choice for the current proving model rather than a permanent architectural decision.
+
+A future Local Reasoning tier may deliberately use reasoning budgets.
+
+---
+
+## 23rd August 2026 — First End-to-End Local Sentinel Reasoning Session Succeeds
+
+The full Foundation reasoning path was then exercised successfully.
+
+The live session contained:
+
+```text
+Target: 10.10.10.10
+Objective: web enumeration
+Phase: enumeration
+
+Observations:
+- 80/tcp open http
+- The login page appears to be custom-built
+```
+
+The operator asked:
+
+```text
+Given my current session and the knowledge in my vault, what should I focus on next?
+```
+
+Sentinel retrieved:
+
+```text
+01 - Requirements/Requirements.md
+02 - Architecture/Architecture.md
+```
+
+and returned a visible locally generated Qwen response.
+
+The successful request used approximately:
+
+```text
+2,153 prompt tokens
+328 generated tokens
+```
+
+without truncation.
+
+This verified the complete local path:
+
+```text
+Operator
+    ↓
+Sentinel CLI
+    ↓
+SentinelSession
+    ↓
 Context Manager
-      |
-      v
+    ↓
 Vault Adapter
-      |
-      v
+    ↓
 Bounded Working Context
-      |
-      v
+    ↓
 Reasoning Service
-      |
-      v
+    ↓
 Model Gateway
-      |
-      v
-Model Provider
+    ↓
+LlamaCppProvider
+    ↓
+llama.cpp
+    ↓
+Qwen3 1.7B
+    ↓
+Sentinel Response
+```
+
+For the first time, Sentinel had become a complete, operator-facing, locally reasoned system rather than a collection of independently verified components.
+
+---
+
+## 23rd August 2026 — First Live Use Clarifies Next Knowledge Problem
+
+The first successful reasoning response also exposed the next practical limitation.
+
+The configured knowledge root was the Project Sentinel documentation directory.
+
+The question concerned web enumeration.
+
+The retrieved notes were therefore Project Sentinel Requirements and Architecture rather than dedicated pentesting methodology.
+
+The model used the supplied context reasonably, but the supplied context was not the operational knowledge the operator ultimately wants.
+
+This distinguishes two questions:
+
+> **Does Sentinel's reasoning pipeline work?**
+
+Yes.
+
+> **Is the current knowledge root useful for real pentesting guidance?**
+
+Not yet meaningfully tested.
+
+The next knowledge milestone is therefore to connect Sentinel to the broader Obsidian vault and begin using real methodology, SOPs, templates and lab documentation.
+
+This should be evaluated through actual use rather than immediately adding more interface polish.
+
+---
+
+## Foundation 0.3 Outcome
+
+**Foundation 0.3 — First Usable Local CLI and Local Reasoning Integration: VERIFIED.**
+
+Current complete regression baseline:
+
+> **PASS — 107/107 automated tests**
+
+Manually verified:
+
+- real terminal CLI;
+- real Project Sentinel vault search;
+- real Markdown note opening;
+- live target/objective/phase state;
+- structured observations;
+- free-form observations;
+- conversational retrieval;
+- shared session-aware reasoning;
+- hard context budgeting;
+- real local `llama.cpp` provider;
+- real local Qwen inference;
+- source-preserving final response.
+
+The first usable Sentinel remains deliberately limited.
+
+That limitation is now useful: further work can be driven increasingly by real workflow friction rather than hypothetical capability.
+
+---
+
+## Development Logging Principle
+
+Log constraints, discoveries and implementation events when they materially influence Project Sentinel's architecture, capability or development direction.
+
+Routine edits and small implementation details belong in Git history.
+
+The Development Log should preserve enough context to answer:
+
+- what changed;
+- why it changed;
+- what problem or requirement led to the change;
+- what architectural decision resulted;
+- how the behaviour was verified;
+- what became possible afterwards.
+
+The purpose is to preserve the engineering story rather than create a transcript of every development session.
