@@ -2,271 +2,114 @@
 
 The Foundation Release is the first AI-integrated working implementation of Project Sentinel.
 
-It follows [[Phase 0 - Agent Runtime Prototype]], which validated the core control loop without requiring a reasoning model.
+It follows [[Phase 0 - Agent Runtime Prototype]], which validated the core control loop independently of a reasoning model.
 
-Its objective is not to demonstrate every planned capability.
+Its objective is not to demonstrate every planned Sentinel capability.
 
-Its objective is to integrate the reasoning, retrieval, context and continuity capabilities required to turn the proven Phase 0 runtime into the first useful AI-assisted Sentinel release.
+Its objective is to integrate the reasoning, retrieval, context and continuity capabilities required to turn the proven Phase 0 runtime into the first genuinely useful AI-assisted Sentinel release.
 
-A successful Foundation Release proves that the core architecture functions correctly and that Project Sentinel can assist the operator during real learning sessions.
-
----
-
-## Development Naming
-
-Project Sentinel uses phase and release increment numbers to describe development progress.
-
-Examples include:
-
-- **Phase 0.1 — Minimal Control Loop**
-- **Phase 0.2 — Structured State and Capability Registry**
-- **Foundation 0.1 — Model Gateway Boundary**
-- **Foundation 0.2 — Vault Retrieval and Context Pipeline**
-- **Foundation 0.3 — First Usable Local CLI and Local Reasoning Integration**
-
-These are development increments within a named phase or release.
-
-They are not semantic software versions.
-
-Software version numbers such as `v0.1.0` or `v1.0.0` are reserved for future formal software releases and are not currently in use.
+A successful Foundation Release should demonstrate that Sentinel can assist the operator during real learning and authorised assessment sessions while preserving the control boundaries established during Phase 0.
 
 ---
 
-## Success Criteria
+## Foundation Principle
 
-The Foundation Release is considered successful when the following capabilities operate together as a single system:
-
-- natural text-based conversation;
-- retrieval of relevant knowledge from the Obsidian vault;
-- context-aware responses using the current working session;
-- persistent continuity across separate sessions;
-- operator-controlled interaction;
-- local execution using configurable reasoning engines;
-- a Model Gateway interface capable of representing Local Fast, Local Reasoning and Frontier tiers without requiring Frontier to be enabled.
-
-Voice interaction, automation, multi-monitor displays and advanced plugins are intentionally excluded.
-
----
-
-## Scope
-
-The Foundation Release includes only the capabilities required to validate the architecture.
-
-### Operator Interface
-
-The first operator interface is deliberately small:
-
-- terminal-based interaction;
-- explicit slash commands for state-changing operations;
-- ordinary natural-language text for reasoning requests;
-- text output;
-- visible source paths for retrieved knowledge.
-
-The command boundary is intentional.
-
-Commands such as `/target`, `/observe`, `/search` and `/open` have deterministic meaning.
-
-Ordinary text is treated as a reasoning request rather than silently mutating authoritative state.
-
-This preserves a clean path for future voice or graphical interfaces to use the same underlying session and reasoning boundaries.
-
----
-
-### Reasoning Engine
-
-The Foundation Release supports:
-
-- a configurable Local Fast reasoning engine;
-- an interface for a stronger Local Reasoning tier;
-- interchangeable implementations with no dependency on a specific model;
-- Model Gateway contracts that can later support controlled Frontier escalation.
-
-The first real local provider uses `llama.cpp` as the inference runtime and Qwen3 1.7B Q4_K_M as the initial proving model.
-
-This is a development deployment choice rather than a permanent model decision.
-
-The provider remains replaceable behind the existing Model Gateway.
-
-The Foundation Release does not require paid Frontier inference to be operational.
-
-Reasoning providers remain downstream consumers of deliberately selected context.
-
-Connecting a model through the Model Gateway does not grant that model authority over:
-
-- policy;
-- approval;
-- execution;
-- engagement-state mutation;
-- vault access;
-- capability registration;
-- laboratory systems.
-
----
-
-### Vault Integration
-
-The Foundation Release provides a read-only boundary into the operator's Obsidian knowledge base.
-
-Current behaviour includes:
-
-- reading known Markdown notes;
-- recursively searching Markdown notes;
-- retrieving relevant documentation;
-- searching note content and note paths;
-- reading nested notes;
-- understanding basic Obsidian wikilinks;
-- resolving explicit linked notes;
-- identifying ambiguous or unresolved links rather than guessing;
-- preserving the source path of retrieved knowledge;
-- returning referenced knowledge through bounded retrieval.
-
-The Obsidian vault is treated as Sentinel's broader long-term knowledge base.
-
-Project Sentinel documentation may live within that vault, but the Sentinel software itself remains a separate application outside the vault.
-
-The first live CLI verification used the Project Sentinel documentation directory as a deliberately controlled knowledge root.
-
-The intended direction remains retrieval across the broader operator-controlled Obsidian vault, including methodology, SOPs, lab documentation, templates, previous engagements and other relevant technical knowledge.
-
-No automatic editing or rewriting is required during the Foundation Release.
-
----
-
-### Reference Retrieval Boundary
-
-Establish the architectural boundary for a machine-managed local Reference Corpus that remains separate from the Obsidian knowledge base.
-
-The Foundation Release should define enough interface behaviour to support provenance-aware retrieval of approved offline references without requiring a complete documentation mirror, automated source refresh or unrestricted internet access.
-
-Reference retrieval should preserve source identity and information class so later reasoning can distinguish Reference from Knowledge, Memory and Evidence.
-
-This remains separate from the current Vault Adapter, which retrieves operator-curated knowledge from the Obsidian vault.
-
----
-
-### Session and Context Management
-
-Sentinel now maintains an initial operator-facing session containing:
-
-- target;
-- objective;
-- methodology phase;
-- observations;
-- findings;
-- completed actions;
-- evidence references.
-
-The session layer wraps the proven Phase 0 `EngagementState` rather than replacing it.
-
-`objective` currently belongs to the operator session layer while the Phase 0 engagement state continues to own target, phase, observations, findings, completed actions and evidence.
-
-The current session is intentionally in-memory only.
-
-Persistence and automatic resumption remain later Foundation work.
-
-State mutation is explicit.
-
-For example:
-
-```text
-/target 10.10.10.10
-/objective web enumeration
-/phase enumeration
-/observe 80/tcp open http
-```
-
-Ordinary conversation does not silently become authoritative engagement state.
-
-The current Context Manager combines session-aware reasoning with bounded knowledge retrieval.
-
-It:
-
-- retrieves directly matching notes;
-- falls back to meaningful query terms when a natural-language question does not directly match a note;
-- preserves source paths;
-- follows one level of explicit wikilinks;
-- avoids duplicate notes;
-- records missing or ambiguous links as unresolved;
-- enforces a configurable maximum number of notes;
-- enforces a hard model-context character budget;
-- does not recursively crawl the entire vault.
-
-The current context budget is character-based rather than tokenizer-based.
-
-This is deliberately simple and can later evolve into token-aware budgeting, relevance scoring, section extraction, embeddings or other retrieval strategies without changing the Context Manager's responsibility.
-
----
-
-### Retrieval-to-Reasoning Boundary
-
-Retrieved knowledge reaches reasoning providers through an explicit coordination layer rather than giving a model direct access to the vault.
-
-The Foundation architecture currently separates:
-
-- the `VaultAdapter`, which retrieves knowledge;
-- the `ContextManager`, which determines what retrieved knowledge enters working context;
-- the `SentinelSession`, which owns operator-facing live session state;
-- the `ReasoningService`, which prepares session and knowledge context for reasoning;
-- the `ModelGateway`, which communicates with a configured reasoning provider;
-- the provider implementation, which communicates with the actual model runtime.
-
-The Reasoning Service sends clearly separated model context:
-
-```text
-OPERATOR QUERY
-
-CURRENT SESSION
-
-RETRIEVED KNOWLEDGE
-
-UNRESOLVED VAULT LINKS
-```
-
-This distinction ensures that the model can tell live engagement state apart from durable retrieved knowledge.
-
-The model receives a read-only snapshot of session state.
-
-It cannot directly mutate the session.
-
----
-
-### Operator Control
-
-The operator remains responsible for all decisions.
-
-Project Sentinel may:
-
-- explain;
-- recommend;
-- retrieve knowledge;
-- assist documentation.
-
-Project Sentinel shall not perform significant actions without explicit operator approval.
-
-The Phase 0 control architecture remains authoritative as reasoning capability is introduced.
+Phase 0 established the fundamental control rule:
 
 > **Models may reason and propose. Sentinel controls whether anything happens.**
 
+The Foundation Release must preserve that rule while introducing useful AI reasoning.
+
+Reasoning providers must not gain ownership of:
+
+- engagement state;
+- session state;
+- policy;
+- operator approval;
+- retrieval boundaries;
+- executable capabilities; or
+- durable knowledge.
+
+The Foundation Release should add intelligence around the proven runtime rather than replace the runtime with an AI agent.
+
 ---
 
-## Out of Scope
+## Foundation Objectives
 
-The following capabilities are intentionally excluded from the current Foundation implementation:
+The Foundation Release should establish:
 
-- autonomous execution;
-- unrestricted model tool access;
-- unrestricted vault write access;
-- automatic engagement-state mutation by a model;
-- advanced plugin discovery;
-- multi-monitor workspace management;
-- broad laboratory monitoring;
-- distributed components;
-- advanced automation;
-- cloud-dependent operation;
-- automatic Frontier escalation;
-- unrestricted model web access.
+- a provider-independent reasoning boundary;
+- a real local reasoning provider;
+- controlled read-only access to the Obsidian knowledge environment;
+- bounded context construction;
+- session-aware reasoning;
+- a usable local operator interface;
+- deterministic retrieval boundaries;
+- target-aware engagement isolation;
+- persistent session continuity;
+- a stable base for later operational knowledge, evidence, tooling and voice capabilities.
 
-Voice remains a target capability but is intentionally deferred until the text/session workflow is sufficiently useful to define what spoken input should become.
+The Foundation Release is not intended to complete Project Sentinel.
+
+It establishes the first useful AI-assisted platform upon which later capabilities can be built.
+
+---
+
+## Foundation Architecture
+
+The current Foundation reasoning path is:
+
+```text
+Operator
+    ↓
+Sentinel CLI
+    ↓
+SentinelSession
+    ↓
+Context Manager
+    ↓
+Retrieval Intent
+    ↓
+Target and Domain Isolation
+    ↓
+Deterministic Ranking
+    ↓
+Vault Adapter
+    ↓
+Bounded Working Context
+    ↓
+Reasoning Service
+    ↓
+Model Gateway
+    ↓
+LlamaCppProvider
+    ↓
+llama.cpp
+    ↓
+Local Model
+    ↓
+Sentinel Response
+```
+
+The existing Phase 0 execution path remains separate:
+
+```text
+Engagement State
+    ↓
+Planner
+    ↓
+Proposed Action
+    ↓
+Policy Engine
+    ↓
+Operator Approval
+    ↓
+Capability Registry
+    ↓
+Bounded Execution
+```
+
+The reasoning path does not bypass the execution path.
 
 ---
 
@@ -276,147 +119,124 @@ Voice remains a target capability but is intentionally deferred until the text/s
 
 **Status: VERIFIED — 22nd August 2026**
 
-The first Foundation increment established a provider-independent reasoning boundary without integrating a real language model or modifying the proven Phase 0 control loop.
+Foundation development began by establishing a provider-independent reasoning boundary.
 
-The increment introduced:
+This increment introduced:
 
 - structured `ModelRequest` and `ModelResponse` objects;
 - a `ModelProvider` protocol;
-- a `ModelGateway`;
-- deterministic provider substitution through a fake provider used during testing;
-- validation that empty prompts are rejected before reaching a reasoning provider.
+- the initial `ModelGateway`;
+- provider substitution through dependency injection;
+- deterministic fake-provider testing;
+- rejection of empty prompts before provider invocation.
 
-The Model Gateway establishes the contract through which future Local Fast, Local Reasoning and controlled Frontier providers can communicate with Sentinel.
+The gateway was deliberately introduced without modifying:
 
-A reasoning provider does not gain policy, approval or execution authority by satisfying the Model Gateway contract.
+- `RuleBasedPlanner`;
+- `SentinelRuntime`;
+- `PolicyEngine`;
+- operator approval;
+- capability execution.
 
-The existing `RuleBasedPlanner`, `SentinelRuntime`, `PolicyEngine`, operator-approval path and capability execution path remain unchanged.
+This proved that reasoning providers can be attached to Sentinel without inheriting control authority.
 
 Focused Model Gateway testing passed:
 
 > **PASS — 3/3 automated tests**
 
-The complete regression suite passed:
+The complete regression suite at this milestone passed:
 
 > **PASS — 25/25 automated tests**
 
-No real reasoning model was connected at this stage.
+### Outcome
+
+The reasoning-provider boundary was established successfully.
+
+Local Fast, future Local Reasoning and controlled Frontier providers can use the same architectural gateway without requiring callers to depend directly on a particular model runtime.
 
 ---
 
-## Foundation 0.2 — Vault Retrieval and Context Pipeline
+## Foundation 0.2 — Knowledge Retrieval and Reasoning Pipeline
 
-**Status: VERIFIED — 23rd August 2026**
+**Status: VERIFIED**
 
-Foundation 0.2 established the first knowledge-retrieval and retrieval-to-reasoning path.
+The next Foundation increment established the first controlled knowledge-retrieval and model-facing reasoning path.
 
-### Vault Adapter
+This work introduced the initial:
 
-A read-only `VaultAdapter` provides the controlled filesystem boundary into the configured Obsidian vault.
+- read-only `VaultAdapter`;
+- `ContextManager`;
+- `ReasoningService`;
+- bounded `WorkingContext`;
+- source-path preservation;
+- Obsidian wikilink handling;
+- unresolved-link reporting;
+- model-facing context budgeting.
 
-The adapter supports:
+The Vault Adapter established a controlled read boundary over the configured Obsidian knowledge root.
 
-- reading known Markdown notes;
-- reading notes in nested directories;
-- rejecting path traversal outside the configured vault;
-- recursively searching Markdown notes;
-- case-insensitive search;
-- searching both note content and note paths;
-- returning multiple matching notes;
-- rejecting empty searches;
-- resolving unique Obsidian wikilinks;
-- resolving explicit path wikilinks;
-- normalising aliases and heading references at note level;
-- rejecting ambiguous wikilinks rather than guessing;
-- extracting wikilinks from retrieved notes;
-- avoiding duplicate extracted links.
+The Context Manager established responsibility for deciding what information enters model-facing working context.
 
-The adapter deliberately does not provide automatic write access to the vault.
+The Reasoning Service established the boundary that combines retrieved knowledge with a model request without granting the model direct access to the vault.
 
-Focused Vault Adapter testing passed:
+The initial reasoning path became:
 
-> **PASS — 19/19 automated tests**
+```text
+Operator Query
+    ↓
+Context Manager
+    ↓
+Vault Adapter
+    ↓
+Bounded Working Context
+    ↓
+Reasoning Service
+    ↓
+Model Gateway
+```
 
-### Context Manager
+### Context Budget
 
-A bounded `ContextManager` coordinates which retrieved notes enter a working reasoning context.
+Live model testing demonstrated that note count alone was not a sufficient context boundary.
 
-The initial implementation:
+A deterministic content budget was therefore introduced.
 
-- retrieves directly matching notes;
-- preserves source paths;
-- follows one level of explicit wikilinks;
-- avoids duplicate notes;
-- records missing or ambiguous links as unresolved;
-- enforces a configurable maximum number of notes;
-- does not recursively crawl the wider vault.
+The current default is:
 
-Focused Context Manager testing initially passed:
+```text
+12,000 characters
+```
 
-> **PASS — 10/10 automated tests**
+This remains an intentionally simple Foundation mechanism and may later become tokenizer-aware.
 
-### Reasoning Service
+### Outcome
 
-A `ReasoningService` connects bounded working context to the Model Gateway.
+Sentinel could now retrieve operator-controlled knowledge and place a bounded subset of it into a provider-independent reasoning request.
 
-It:
-
-- accepts an operator query;
-- requests bounded context;
-- preserves the query;
-- includes retrieved note content and source paths;
-- exposes unresolved vault links;
-- constructs the model-facing prompt;
-- sends the prompt through the Model Gateway;
-- returns both working context and provider response.
-
-Focused Reasoning Service testing initially passed:
-
-> **PASS — 7/7 automated tests**
-
-At the end of the first retrieval-to-reasoning increment, the complete Sentinel regression suite passed:
-
-> **PASS — 61/61 automated tests**
+The model still had no direct vault, filesystem, policy or execution authority.
 
 ---
 
-## Foundation 0.3 — First Usable Local CLI and Local Reasoning Integration
+## Foundation 0.3 — Usable Local Sentinel CLI
 
-**Status: VERIFIED — 23rd August 2026**
+**Status: IMPLEMENTED AND LIVE-TESTED**
 
-Foundation 0.3 moves Sentinel from independently verified architectural components to its first genuinely usable local operator workflow.
+Foundation 0.3 connected the previously separate Foundation components into the first usable local Sentinel workflow.
 
-### Sentinel Session Boundary
+This increment introduced:
 
-A `SentinelSession` now provides the operator-facing session boundary.
+- `SentinelSession`;
+- the first usable `sentinel_cli.py`;
+- the real `LlamaCppProvider`;
+- local `llama.cpp` inference;
+- the initial Qwen development model;
+- session-aware reasoning;
+- explicit operator commands;
+- natural-language reasoning requests;
+- live Obsidian retrieval;
+- source visibility in responses.
 
-It wraps the existing Phase 0 `EngagementState` and adds the current operator objective without changing the proven Phase 0 state model.
-
-The session supports:
-
-- target;
-- objective;
-- phase;
-- structured observations;
-- free-form observations;
-- findings;
-- completed actions;
-- evidence references;
-- immutable status snapshots for interfaces and reasoning consumers.
-
-Session state remains owned by Sentinel rather than the model.
-
-The session suite passes:
-
-> **PASS — 11/11 automated tests**
-
-### First Usable Local CLI
-
-A persistent terminal interface now exposes the current Foundation capabilities.
-
-The CLI uses a hybrid interaction design.
-
-Explicit slash commands perform deterministic operations:
+The CLI currently supports:
 
 ```text
 /help
@@ -432,302 +252,453 @@ Explicit slash commands perform deterministic operations:
 /exit
 ```
 
-Ordinary text is treated as a natural-language reasoning request.
+Ordinary text is treated as a reasoning request.
 
-This creates a deliberate distinction:
+This distinction allows explicit state-changing commands to remain deterministic while ordinary language is used for reasoning.
 
-```text
-/command
-    = explicit operator instruction
+### Local Model Path
 
-ordinary language
-    = reasoning request
-```
-
-The CLI does not own state, retrieval or model logic.
-
-It delegates to the corresponding Sentinel components.
-
-Focused CLI testing passes:
-
-> **PASS — 20/20 automated tests**
-
-### Conversational Retrieval Improvement
-
-Live CLI testing exposed that literal full-sentence retrieval was too restrictive for ordinary conversation.
-
-For example:
+The first real local provider uses:
 
 ```text
-What does my vault say about Proxmox?
-```
-
-did not directly match a note containing only the term `Proxmox`.
-
-The Context Manager was therefore extended to:
-
-- attempt the full query first;
-- extract meaningful retrieval terms when no direct match exists;
-- ignore common conversational filler words;
-- combine term matches;
-- remove duplicate note results.
-
-This preserves the Vault Adapter as a simple retrieval boundary while allowing the Context Manager to own retrieval coordination.
-
-### Session-Aware Reasoning
-
-The Reasoning Service now accepts the same live `SentinelSession` used by the CLI.
-
-The model-facing prompt contains:
-
-- operator query;
-- target;
-- objective;
-- phase;
-- observations;
-- findings;
-- completed actions;
-- evidence;
-- retrieved vault knowledge;
-- unresolved vault links.
-
-The session is represented through a read-only `SessionStatus` snapshot.
-
-The model cannot directly mutate authoritative session state.
-
-Focused Reasoning Service testing passes:
-
-> **PASS — 9/9 automated tests**
-
-### Real Local Model Provider
-
-A real `LlamaCppProvider` now satisfies the existing `ModelProvider` contract.
-
-The provider communicates with a local OpenAI-compatible `llama.cpp` server through:
-
-```text
-http://127.0.0.1:8080/v1/chat/completions
-```
-
-The first proving model is:
-
-> **Qwen3 1.7B — Q4_K_M**
-
-The model runs locally on the development Mac.
-
-This is not a permanent architectural model choice.
-
-It proves that a real model can be substituted behind the Model Gateway without changing Sentinel's state, retrieval, policy or execution boundaries.
-
-Focused provider testing passes:
-
-> **PASS — 8/8 automated tests**
-
-### Hard Context Budget
-
-The first live model request exposed a practical limitation in the Context Manager.
-
-Bounding retrieval by note count alone was insufficient because several large notes could exceed the model's available context window.
-
-The first live failures produced requests larger than the configured 8,192-token llama.cpp context.
-
-Rather than simply increasing the model context window, Sentinel was changed to control its own working-context size.
-
-The Context Manager now enforces:
-
-- `max_notes`;
-- `max_context_chars`.
-
-The current default model-facing content budget is:
-
-```text
-12,000 characters
-```
-
-This is a conservative approximation rather than a permanent token-management strategy.
-
-Retrieved source files remain unchanged on disk.
-
-Only the temporary model-facing `WorkingContext` is truncated.
-
-Focused Context Manager testing now passes:
-
-> **PASS — 15/15 automated tests**
-
-### Local Reasoning Behaviour
-
-Initial Qwen testing also exposed a distinction between hidden model reasoning and visible final output.
-
-With Qwen reasoning enabled, the provider's 512-token generation allowance could be consumed by reasoning before a visible answer was produced.
-
-The initial local deployment therefore runs Qwen with:
-
-```text
---reasoning off
-```
-
-This is a deployment configuration choice for the small Local Fast proving model.
-
-It is not an architectural restriction on future Local Reasoning providers.
-
-### Live Manual Verification
-
-The first end-to-end local Sentinel session was successfully exercised against the real Project Sentinel documentation vault.
-
-A live session was created containing:
-
-```text
-Target: 10.10.10.10
-Objective: web enumeration
-Phase: enumeration
-
-Observations:
-- 80/tcp open http
-- The login page appears to be custom-built
-```
-
-The operator then asked:
-
-```text
-Given my current session and the knowledge in my vault, what should I focus on next?
-```
-
-Sentinel:
-
-1. accepted the ordinary-language reasoning request;
-2. preserved the live session;
-3. searched the real vault;
-4. selected bounded knowledge;
-5. built the model request;
-6. sent it through the Model Gateway;
-7. invoked the real local Qwen provider;
-8. returned a visible answer with source paths.
-
-The successful model request contained approximately 2,153 prompt tokens within the configured 8,192-token model context.
-
-This verified the complete local path:
-
-```text
-Operator
-    ↓
-Sentinel CLI
-    ↓
-SentinelSession
-    ↓
-Context Manager
-    ↓
-Vault Adapter
-    ↓
-Bounded Working Context
-    ↓
-Reasoning Service
-    ↓
-Model Gateway
-    ↓
 LlamaCppProvider
+    ↓
+127.0.0.1:8080
     ↓
 llama.cpp
     ↓
-Qwen3 1.7B
-    ↓
-Sentinel Response
+Qwen3 1.7B Q4_K_M
 ```
 
-### Verification Baseline
+The Qwen model is a development proving model rather than a permanent architectural choice.
 
-The complete Sentinel regression suite now passes:
+The local server remains bound to loopback.
+
+During live testing, the response-token allowance was increased after the original limit caused useful answers to terminate prematurely.
+
+This improved output length but also made a separate problem clearer: increasing generation allowance does not improve the relevance of the context supplied to the model.
+
+### Outcome
+
+For the first time, the operator could establish a live session, record observations, retrieve Obsidian knowledge and ask a local language model for session-aware guidance through one usable Sentinel interface.
+
+This represented the first genuinely usable local Sentinel workflow.
+
+---
+
+## Foundation 0.3 Retrieval Refinement
+
+**Status: IMPLEMENTED AND LIVE-TESTED**
+
+Live use of the Foundation 0.3 CLI exposed an important retrieval problem.
+
+Sentinel could successfully retrieve relevant-looking information, but topical relevance alone was insufficient.
+
+During an artificial engagement against:
+
+```text
+10.10.10.10
+```
+
+retrieval could initially include information from:
+
+```text
+Machines/Jump/
+```
+
+The model subsequently treated findings from that unrelated machine as though they belonged to the active target.
+
+Later tests also retrieved:
+
+```text
+Project Sentinel/
+```
+
+and:
+
+```text
+Lab/
+```
+
+during operational engagement reasoning.
+
+These documents were legitimate vault knowledge but belonged to the wrong reasoning domain.
+
+This demonstrated that retrieval quality is also a trust-boundary problem.
+
+### Session-Aware Retrieval
+
+The Context Manager was extended so engagement-oriented retrieval can use:
+
+- target;
+- objective;
+- workflow phase;
+- observations;
+- services;
+- ports; and
+- other relevant session terms.
+
+The operator therefore does not need to repeat the complete session state in every question.
+
+### Target Engagement Resolution
+
+Machine-specific notes beneath:
+
+```text
+Machines/<machine>/
+```
+
+are treated as engagement-specific knowledge.
+
+When possible, Sentinel resolves the current target against documented machine engagements.
+
+Notes belonging to unrelated engagements are excluded from the active engagement context.
+
+This prevents historical findings from one machine from silently contaminating reasoning about another.
+
+### Deterministic Retrieval Intent
+
+The initial retrieval intents are:
+
+```text
+ENGAGEMENT
+LAB
+SENTINEL
+GENERAL
+```
+
+These distinguish between:
+
+- active assessment and training knowledge;
+- the operator's lab infrastructure;
+- Project Sentinel development knowledge; and
+- requests that do not clearly belong to one of those domains.
+
+Explicit query intent takes priority over merely having an active engagement.
+
+An operator can therefore ask about Proxmox or Sentinel architecture during an engagement without forcing those questions through engagement retrieval.
+
+### Deterministic Ranking
+
+Eligible notes are ranked using deterministic signals before model-facing context is constructed.
+
+Signals can include:
+
+- operator-query terms;
+- session-derived terms;
+- title;
+- path;
+- content;
+- objective;
+- phase;
+- observed services;
+- target association; and
+- knowledge domain.
+
+The mechanism remains deliberately simple and inspectable.
+
+### Linked-Note Boundaries
+
+Domain and engagement boundaries also apply to directly linked Obsidian notes.
+
+A note that is eligible for retrieval cannot bypass those boundaries merely by linking to an unrelated Lab, Project Sentinel or machine-engagement note.
+
+### Live Result
+
+A representative web-enumeration session eventually reduced its retrieved context to:
+
+```text
+Sources:
+- Knowledge/Nmap.md
+```
+
+rather than combinations of:
+
+```text
+Machines/Jump/
+Project Sentinel/
+Lab/
+Knowledge/Nmap.md
+```
+
+This represented a substantial improvement in context isolation.
+
+---
+
+## Current Foundation State
+
+The Foundation Release has now established most of the first useful local reasoning path.
+
+### Implemented
+
+- provider-independent Model Gateway;
+- local `llama.cpp` provider;
+- real local-model inference;
+- read-only Vault Adapter;
+- bounded Context Manager;
+- Reasoning Service;
+- operator-facing `SentinelSession`;
+- usable local CLI;
+- session-aware reasoning;
+- wider Obsidian-vault retrieval;
+- deterministic retrieval intent;
+- target-engagement isolation;
+- deterministic candidate ranking;
+- linked-note retrieval boundaries;
+- model-facing context budget;
+- source visibility;
+- separation between reasoning and execution authority.
+
+### Still Outstanding
+
+The most significant original Foundation capability that remains outstanding is:
+
+> **Persistent session continuity**
+
+The current `SentinelSession` exists only in memory.
+
+Closing the CLI therefore ends the live session state.
+
+Foundation should not be declared complete until an appropriate persistence and resume mechanism has been designed, implemented and tested.
+
+Other future capabilities such as mature evidence handling, unrestricted vault writing, Kali execution, voice interaction and Frontier reasoning are not required merely to close the current Foundation milestone unless later design work explicitly changes that scope.
+
+---
+
+## Current Verification
+
+The previously recorded complete regression baseline is:
 
 > **PASS — 107/107 automated tests**
 
-Foundation 0.3 therefore establishes Project Sentinel's first genuinely usable local operator-facing implementation.
+Additional Context Manager and retrieval-ranking work has been introduced since that recorded baseline.
+
+The complete Sentinel suite must therefore be rerun before the next development checkpoint, and the verified total should replace the historical figure above.
+
+Live CLI testing has additionally demonstrated:
+
+- local model inference;
+- session-aware reasoning;
+- wider-vault retrieval;
+- target-engagement isolation;
+- deterministic retrieval intent;
+- deterministic candidate ranking;
+- domain isolation;
+- source reporting;
+- bounded working context.
 
 ---
 
-## Current Foundation Position
+## Current Limitation — Operational Knowledge
 
-The Foundation Release now has a working local vertical slice.
+The retrieval pipeline is now increasingly capable of selecting the correct **kind** of knowledge.
 
-Sentinel can:
+However, the operational knowledge available in the wider vault remains intentionally small.
 
-- maintain an in-memory operator session;
-- accept explicit state changes;
-- preserve structured and free-form observations;
-- search and read real Obsidian Markdown;
-- resolve basic Obsidian links;
-- coordinate conversational retrieval;
-- bound model-facing context;
-- preserve source provenance;
-- combine live session state with retrieved knowledge;
-- communicate through a provider-independent Model Gateway;
-- use a real local model;
-- return a locally generated response through the terminal.
+The existing:
 
-The architecture is therefore no longer only a collection of independently tested boundaries.
+```text
+Knowledge/
+```
 
-The principal reasoning and workflow path has been exercised end to end.
+directory was created early in the life of the Obsidian vault as a general location for reusable knowledge.
 
----
+It has not yet been designed as a mature Sentinel operational knowledge system.
 
-## Known Limitation From First Live Use
+At present, it contains only a limited amount of material, including the existing Nmap note.
 
-The first live reasoning test used only the Project Sentinel documentation directory as its configured vault root.
+This is important because the latest live tests show that retrieval improvements alone cannot produce strong methodology when the required methodology does not yet exist in the knowledge base.
 
-The retrieved sources were therefore Project Sentinel requirements and architecture documents rather than dedicated web-enumeration methodology.
+The current bottleneck is therefore beginning to shift from:
 
-The resulting model response was technically grounded in the supplied sources but was not yet the kind of operational pentesting guidance Sentinel is ultimately intended to provide.
+```text
+Can Sentinel retrieve the right domain?
+```
 
-This is expected.
+toward:
 
-The next knowledge milestone is to connect Sentinel to the broader operator-controlled Obsidian knowledge base and begin curating useful methodology, SOPs, templates and lab documentation.
-
-Retrieval quality should then be evaluated against real pentesting workflows rather than Project Sentinel's own engineering documentation.
+```text
+Does the right domain contain sufficiently useful knowledge?
+```
 
 ---
 
-## Remaining Foundation Work
+## Next Immediate Increment — Operational Knowledge Architecture
 
-The Foundation Release is not complete.
+Before adding large quantities of knowledge, the structure and purpose of the operational knowledge base should be designed deliberately.
 
-Important remaining work includes:
+The first focus will be enumeration.
 
-- broader Obsidian knowledge-base integration;
-- meaningful pentesting methodology and SOP retrieval;
-- write-up and workflow templates;
-- persistent sessions;
-- automatic resumption of active work where appropriate;
-- richer session context;
-- minimal Memory Manager behaviour;
-- improved relevance ranking;
-- token-aware context management;
-- section/excerpt retrieval rather than beginning-of-note truncation;
-- Reference Corpus retrieval;
-- continued integration between reasoning and the proven Agent Runtime where appropriate;
-- continued verification that model reasoning cannot bypass policy or execution boundaries.
+A possible starting area is:
 
-Voice is a likely early usability extension after the text workflow has been exercised enough to define how spoken reasoning should be classified and preserved.
+```text
+Knowledge/
+└── Enumeration/
+```
+
+The exact structure is not yet decided.
+
+The design should distinguish between at least three information roles.
+
+### Methodology
+
+Methodology should explain how an investigation is approached.
+
+It should help Sentinel understand:
+
+- what is currently known;
+- what remains unknown;
+- what should logically be established next;
+- why a particular investigative step is appropriate;
+- how results should influence subsequent decisions.
+
+### Tool Knowledge
+
+Tool knowledge should describe what individual tools can establish and how they support methodology.
+
+For example, Nmap knowledge should not become the entire enumeration methodology merely because Nmap is useful during enumeration.
+
+### Authoritative References
+
+Where useful, Sentinel should be able to draw upon authoritative technical material such as official tool documentation and recognised security-testing guidance.
+
+The intention is not to copy entire external documentation sets into Obsidian without structure.
+
+Reference material should support operator-curated knowledge rather than replace it.
+
+The relationship should eventually resemble:
+
+```text
+Authoritative References
+        ↓
+Operator-Curated Methodology
+        ↓
+Deterministic Retrieval
+        +
+Current Session
+        ↓
+Bounded Working Context
+        ↓
+Local Reasoning
+        ↓
+Operator Guidance
+```
+
+This design work should happen before the `Knowledge/` directory is expanded substantially.
 
 ---
 
-## Guiding Principle
+## Foundation Completion Criteria
 
-The Foundation Release exists to validate the architecture rather than maximise functionality.
+The Foundation Release can be considered complete when Sentinel can reliably demonstrate the following as one coherent local workflow:
 
-A small, reliable foundation is more valuable than a large, incomplete system.
+1. accept operator interaction through the local interface;
+2. maintain structured live session state;
+3. retrieve bounded knowledge from the configured Obsidian environment;
+4. distinguish major retrieval domains;
+5. prevent unrelated engagement knowledge from entering active target context;
+6. construct bounded model-facing working context;
+7. reason through a replaceable local provider;
+8. preserve source provenance;
+9. maintain the Phase 0 separation between reasoning and execution authority;
+10. persist a session locally;
+11. restore or resume a persisted session;
+12. pass the complete automated regression suite;
+13. pass a representative manual end-to-end Foundation workflow.
 
-The first usable Sentinel does not need to be highly intelligent.
+Operational knowledge architecture can begin before persistence is complete.
 
-It needs to be understandable, useful and trustworthy enough to assist the operator without obscuring:
-
-- where its context came from;
-- which information is authoritative state;
-- what the model merely inferred;
-- what authority the model possesses;
-- what remains under operator control.
+The Foundation Release itself should not be marked complete solely because the reasoning pipeline is usable.
 
 ---
 
-## Completion
+## Deferred Beyond Foundation
 
-The Foundation Release is complete when Project Sentinel can participate naturally in a penetration-testing learning session by retrieving durable knowledge, maintaining context and persistent continuity, and assisting the operator whilst remaining local, human-led and permission-driven.
+The following capabilities remain outside the minimum Foundation completion boundary unless later evidence demonstrates that one is required sooner:
 
-At that point, future development can focus increasingly on capability and usability rather than establishing the fundamental system boundaries.
+- unrestricted or general-purpose tool execution;
+- mature Kali Agent integration;
+- automatic exploitation;
+- dynamic plugin discovery;
+- mature Evidence Manager;
+- mature Audit Logger;
+- unrestricted vault writing;
+- voice interaction;
+- display orchestration;
+- full lab monitoring;
+- automatic Frontier escalation;
+- permanent Local Reasoning model selection;
+- broad autonomous workflow execution.
+
+These capabilities can build on the Foundation without redefining its core control boundaries.
+
+---
+
+## Foundation Development Order
+
+The development sequence so far is:
+
+```text
+Phase 0
+Prove control architecture
+        ↓
+Foundation 0.1
+Model Gateway
+        ↓
+Foundation 0.2
+Vault retrieval and reasoning boundaries
+        ↓
+Foundation 0.3
+Usable local CLI and real local inference
+        ↓
+Foundation 0.3 Retrieval Refinement
+Session awareness, target isolation,
+retrieval intent and deterministic ranking
+        ↓
+Current
+Operational knowledge architecture
+        ↓
+Next Foundation Requirement
+Persistent session continuity
+        ↓
+Foundation Completion Review
+```
+
+Operational knowledge work is intentionally beginning before session persistence because live use has now exposed knowledge quality as an immediate limitation.
+
+Persistence nevertheless remains part of the Foundation completion boundary.
+
+---
+
+## Architectural Constraints Preserved
+
+Foundation development must continue to preserve the boundaries established during Phase 0:
+
+- Sentinel owns authoritative state.
+- Models receive selected context.
+- The Context Manager controls retrieval boundaries.
+- Models may reason and propose.
+- Policy determines whether executable behaviour may proceed.
+- Operator approval remains explicit where required.
+- Capabilities perform bounded executable behaviour.
+- Reasoning providers do not receive authority merely by satisfying the Model Gateway contract.
+- Unrelated machine engagements must remain isolated.
+- Knowledge domains must not be treated as interchangeable.
+- Durable knowledge remains operator controlled.
+- Optional component failure should degrade capability rather than corrupt state.
+
+---
+
+## Related Documents
+
+- [[Phase 0 - Agent Runtime Prototype]]
+- [[Architecture]]
+- [[Core Components]]
+- [[Session Model]]
+- [[Intelligence Routing and Response Lifecycle]]
+- [[Requirements]]
+- [[Development Log]]
+- [[ADR-003 Permission-Driven Execution]]
+- [[ADR-004 Human-Led, AI-Assisted]]
+- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+- [[ADR-007 Frontier Model Boundary]]

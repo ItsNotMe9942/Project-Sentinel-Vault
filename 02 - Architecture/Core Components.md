@@ -15,11 +15,11 @@ The catalogue distinguishes between:
 ## Component Map
 
 | Component | Primary responsibility | Current state |
-|---|---|---|
+| --- | --- | --- |
 | Operator Interface | Accept requests and present results | First usable terminal CLI implemented |
 | Sentinel Session | Own operator-facing live session context | Initial in-memory implementation complete |
 | Agent Runtime | Coordinate state, planning, policy, approval and capability execution | Phase 0 prototype verified |
-| Context Manager | Select and bound relevant working context | Initial Foundation implementation complete |
+| Context Manager | Select and bound relevant working context | Session-aware deterministic retrieval implemented |
 | Reasoning Service | Combine session context and retrieved knowledge for reasoning | Initial Foundation implementation complete |
 | Model Gateway | Provide a stable interface to reasoning providers | Implemented |
 | Local Model Provider | Connect Model Gateway to local inference runtime | `llama.cpp` provider implemented |
@@ -99,7 +99,7 @@ The current session is in-memory only.
 
 Persistence and automatic session resumption remain future work.
 
-See [[Session Model]].
+See [Session Model](<Session Model>).
 
 ---
 
@@ -129,14 +129,142 @@ The introduction of Foundation reasoning does not transfer execution authority i
 
 The Context Manager creates the minimum useful working context for each reasoning request.
 
+It sits between Sentinel's durable knowledge sources and the Reasoning Service and is responsible for deciding which information is relevant enough to enter the model-facing context.
+
 Its current implementation can use:
 
-- operator query;
+- the operator query;
+- the current `SessionStatus`;
+- target;
+- objective;
+- workflow phase;
+- recorded observations;
 - matching vault notes;
-- path matches;
+- note paths;
+- note contents;
 - meaningful terms extracted from conversational queries;
-- directly linked notes;
+- directly linked notes; and
 - unresolved vault links.
+
+### Session-Aware Retrieval
+
+For engagement-oriented requests, the Context Manager uses the current session to enrich retrieval.
+
+This allows a broad operator question such as:
+
+> What should I investigate next?
+
+to be interpreted alongside known session state such as:
+
+```text
+Target: 10.10.10.10
+Objective: web enumeration
+Phase: enumeration
+
+Observations:
+- 80/tcp open http
+- Login page appears to be custom-built
+```
+
+The operator therefore does not need to restate the complete engagement context in every natural-language question.
+
+### Deterministic Retrieval Intent
+
+Before constructing working context, Sentinel distinguishes between the major knowledge domains currently present in the wider Obsidian vault.
+
+The initial retrieval intents are:
+
+```text
+ENGAGEMENT
+LAB
+SENTINEL
+GENERAL
+```
+
+`ENGAGEMENT` is used for active authorised assessment and training work.
+
+Typical eligible knowledge includes:
+
+```text
+Knowledge/
+Templates/
+Machines/<resolved current engagement>/
+```
+
+`LAB` is used for questions about the operator's own lab infrastructure and primarily retrieves from:
+
+```text
+Lab/
+```
+
+`SENTINEL` is used for questions about Project Sentinel itself and primarily retrieves from:
+
+```text
+Project Sentinel/
+```
+
+`GENERAL` provides a less restrictive fallback when a request cannot be confidently assigned to one of the explicit domains.
+
+Explicit query intent takes priority over the presence of an active engagement.
+
+An active pentesting session therefore does not cause unrelated Lab or Project Sentinel questions to be treated automatically as engagement requests.
+
+### Target Engagement Resolution
+
+Machine-specific knowledge is isolated by engagement.
+
+Notes beneath:
+
+```text
+Machines/<machine>/
+```
+
+are treated as belonging to a particular target engagement.
+
+When the current session contains a target, the Context Manager attempts to resolve that target against available machine documentation.
+
+Notes belonging to unrelated machine engagements are excluded from engagement context.
+
+This prevents historical findings from one target from silently influencing reasoning about another.
+
+Target engagement resolution therefore acts as a trust boundary as well as a relevance mechanism.
+
+### Deterministic Ranking
+
+Eligible candidate notes are ranked deterministically before the working context is assembled.
+
+Ranking can consider signals including:
+
+- operator-query terms;
+- session-derived terms;
+- title matches;
+- path matches;
+- content matches;
+- objective relevance;
+- phase relevance;
+- observed services;
+- target association; and
+- knowledge domain.
+
+The current ranking mechanism is deliberately simple and inspectable.
+
+Its purpose is to provide predictable retrieval behaviour rather than delegate relevance decisions entirely to the language model.
+
+### Linked-Note Boundaries
+
+The Context Manager can include directly linked Obsidian notes, but retrieval boundaries continue to apply when links are followed.
+
+A permitted engagement note cannot bypass domain or target isolation merely by linking to:
+
+```text
+Lab/
+Project Sentinel/
+Machines/<unrelated engagement>/
+```
+
+Linked-note expansion therefore remains subject to the same retrieval boundaries as directly discovered candidates.
+
+### Context Budget
 
 The Context Manager currently enforces both:
 
@@ -156,30 +284,30 @@ The current default context-content budget is:
 12,000 characters
 ```
 
-This exists because note count alone is not a reliable proxy for model context size.
+Note count alone is not a reliable proxy for model context size, so the character budget provides an additional deterministic boundary.
 
-The current character budget is intentionally simple.
+The current budget remains intentionally simple.
 
 Future strategies may include:
 
 - tokenizer-aware budgeting;
 - semantic similarity;
 - BM25-style ranking;
-- source weighting;
-- session relevance;
+- richer source weighting;
+- metadata-aware retrieval;
 - recency;
 - confidence;
-- current target relevance;
-- objective relevance;
-- phase relevance;
 - section extraction;
-- embeddings.
+- embeddings; and
+- more sophisticated intent classification.
 
-The responsibility should remain the same:
+The responsibility remains the same:
 
 > **The Context Manager decides what information is relevant enough to enter working context.**
 
-It should never load the entire vault merely because the model supports a large context window.
+It should never load the entire vault merely because the configured model supports a large context window.
+
+The language model reasons over the bounded context selected by Sentinel; it does not determine Sentinel's retrieval boundaries.
 
 ---
 
@@ -474,12 +602,13 @@ It should not create a parallel workflow architecture.
 - Components communicate through explicit interfaces.
 - Interfaces do not own authoritative session state.
 - Sentinel owns state; models receive selected context.
-- The Context Manager controls model-facing context size.
+- The Context Manager controls model-facing context size and retrieval boundaries.
 - Models reason and may propose.
 - Policy determines whether executable behaviour may proceed.
 - Capabilities perform bounded executable behaviour.
 - A provider contract does not grant filesystem, vault, network or tool authority.
 - Active operations require appropriate target and scope context.
+- Machine-specific knowledge must remain isolated to the appropriate engagement.
 - Durable knowledge belongs in the operator-controlled knowledge system.
 - Failure in an optional component should degrade capability rather than corrupt durable state.
 
@@ -497,6 +626,12 @@ Sentinel CLI
 SentinelSession
     ↓
 Context Manager
+    ↓
+Retrieval Intent
+    ↓
+Target and Domain Isolation
+    ↓
+Deterministic Ranking
     ↓
 Vault Adapter
     ↓
@@ -525,18 +660,37 @@ Current complete Sentinel regression baseline:
 
 > **PASS — 107/107 automated tests**
 
-The local reasoning path has also been exercised manually against the real Project Sentinel documentation vault.
+The local reasoning path has also been exercised manually against the real wider Obsidian knowledge vault.
+
+Live retrieval testing has demonstrated:
+
+- session-aware retrieval;
+- deterministic candidate ranking;
+- isolation of unrelated machine engagements;
+- separation between engagement, Lab and Project Sentinel knowledge; and
+- substantially cleaner model-facing context for engagement reasoning.
+
+The latest representative web-enumeration test retrieved:
+
+```text
+Sources:
+- Knowledge/Nmap.md
+```
+
+rather than unrelated machine, lab or Project Sentinel documentation.
+
+This exposed the next limitation: operational knowledge quality and structure are now becoming more significant constraints than retrieval-domain isolation.
 
 ---
 
 ## Suggested Follow-on Notes
 
-- [[Security Model]]
-- [[Plugin Architecture]]
-- [[Session Model]]
-- [[Evidence Architecture]]
-- [[Deployment Architecture]]
-- [[Foundation Release]]
+- [Security Model](<Security Model>)
+- [Plugin Architecture](<Plugin Architecture>)
+- [Session Model](<Session Model>)
+- [Evidence Architecture](<Evidence Architecture>)
+- [Deployment Architecture](<Deployment Architecture>)
+- [Foundation Release](<Foundation Release>)
 
 ---
 
@@ -547,8 +701,9 @@ Important remaining decisions include:
 - persistent session storage format;
 - broader Obsidian vault configuration;
 - knowledge-root scoping;
-- relevance-ranking strategy;
-- Reference Corpus implementation;
+- future evolution of deterministic relevance ranking;
+- operational knowledge architecture;
+- authoritative Reference Corpus implementation;
 - first safe vault write capability;
 - Kali Agent transport and authentication;
 - audit-log storage;

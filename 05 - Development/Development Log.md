@@ -777,6 +777,8 @@ This should be evaluated through actual use rather than immediately adding more 
 
 ---
 
+
+
 ## Foundation 0.3 Outcome
 
 **Foundation 0.3 — First Usable Local CLI and Local Reasoning Integration: VERIFIED.**
@@ -803,6 +805,148 @@ Manually verified:
 The first usable Sentinel remains deliberately limited.
 
 That limitation is now useful: further work can be driven increasingly by real workflow friction rather than hypothetical capability.
+
+---
+
+
+---
+
+# 24th August 2026 — Session-Aware Retrieval and Deterministic Retrieval Intent
+
+## Summary
+
+Project Sentinel's retrieval pipeline was refined after live CLI testing showed that the local model was sometimes receiving relevant-looking but operationally incorrect vault context.
+
+The Context Manager now uses session state, deterministic ranking, target engagement resolution, and retrieval intent to construct a more appropriate working context before reasoning occurs.
+
+This increment moves responsibility for context isolation away from the model and into Sentinel's deterministic retrieval layer.
+
+## Changes
+
+Implemented:
+
+- session-aware retrieval using the current objective, phase, observations, services, ports, and findings;
+- deterministic ranking of candidate notes;
+- target engagement resolution for `Machines/<machine>/` notes;
+- isolation of unrelated machine engagements;
+- deterministic retrieval intents:
+  - `ENGAGEMENT`
+  - `LAB`
+  - `SENTINEL`
+  - `GENERAL`
+- domain filtering between operational knowledge, lab infrastructure, and Project Sentinel documentation;
+- retrieval-boundary enforcement when following linked notes; and
+- neutral handling of unclassified root-level notes.
+
+## Live Validation
+
+A representative session was repeatedly tested:
+
+```text
+Target: 10.10.10.10
+Objective: web enumeration
+Phase: enumeration
+
+Observations:
+- 80/tcp open http
+- Login page appears to be custom-built
+```
+
+Earlier iterations retrieved inappropriate context from several domains, including:
+
+```text
+Machines/Jump/
+Project Sentinel/
+Lab/
+```
+
+This caused the model to reason from unrelated machine findings, Sentinel development plans, or lab infrastructure.
+
+Following the retrieval changes, the same class of query produced:
+
+```text
+Sources:
+- Knowledge/Nmap.md
+```
+
+This demonstrated substantially cleaner engagement-context isolation.
+
+## Architectural Finding
+
+The latest test exposed an important shift in the current bottleneck.
+
+The primary problem is no longer that Sentinel retrieves knowledge from the wrong domain.
+
+The emerging limitation is that the correct operational knowledge is currently too sparse.
+
+`Knowledge/Nmap.md` can provide useful tool information, but it cannot by itself provide a complete methodology for web enumeration.
+
+Further improvement should therefore focus on the quality and structure of the operational knowledge base rather than continuing to tune retrieval around this single example.
+
+## Vault Cleanup
+
+Several older Obsidian notes had accidentally been created with a duplicated Markdown extension.
+
+Files such as:
+
+```text
+Knowledge/Nmap.md.md
+Machines/Jump/Notes/01 Enumeration.md.md
+```
+
+were renamed to their correct `.md` filenames.
+
+The wider vault was checked for remaining `*.md.md` files and explicit `.md.md` references. Neither check returned any results.
+
+## Next Step
+
+The next development increment will design Sentinel's operational knowledge architecture, beginning with:
+
+```text
+Knowledge/
+└── Enumeration/
+```
+
+The design should distinguish between:
+
+- methodology;
+- tool knowledge; and
+- authoritative reference material.
+
+Official upstream documentation and recognised security-testing guidance should be incorporated deliberately rather than copied into the vault without structure.
+
+The aim is for Sentinel's knowledge to explain not only which tool or command might be useful, but why an action is appropriate, what information it should establish, and how the result should influence the next decision.
+
+## Status
+
+**Implemented and live-tested.**
+
+Retrieval is now sufficiently isolated for the project to begin concentrating on structured operational knowledge.
+
+---
+
+
+### Web Enumeration Methodology Retrieval Validation — 24th August 2026
+
+Added the first operational web-enumeration methodology to the wider Obsidian knowledge base and repeated the existing Foundation 0.3 live test session.
+
+The Context Manager retrieved only:
+
+- `Knowledge/Enumeration/Web Enumeration/Web Enumeration Methodology.md`
+
+Sentinel then produced session-specific next steps focused on:
+
+- inspecting HTTP behaviour;
+- understanding the observed login workflow; and
+- identifying application entry points.
+
+The response remained within the active web-enumeration domain and did not introduce unrelated machine findings, Lab knowledge, Project Sentinel documentation, or premature exploitation guidance.
+
+This provides initial live evidence that the combination of deterministic retrieval boundaries and concise operator-oriented methodology can improve local-model reasoning without changing the reasoning pipeline itself.
+
+Some tool recommendations and prioritisation remain imperfect and will be refined through the Tool Knowledge layer.
+
+**Next:** Design the standard Tool Knowledge structure and use Nmap as the first implementation.
 
 ---
 
