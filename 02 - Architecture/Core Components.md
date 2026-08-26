@@ -7,32 +7,35 @@ Detailed implementation belongs in linked component, roadmap or decision notes.
 The catalogue distinguishes between:
 
 - implemented components;
+
 - partially implemented boundaries;
+
 - accepted future components.
+
 
 ---
 
 ## Component Map
 
-| Component | Primary responsibility | Current state |
-| --- | --- | --- |
-| Operator Interface | Accept requests and present results | First usable terminal CLI implemented |
-| Sentinel Session | Own operator-facing live session context | Initial in-memory implementation complete |
-| Agent Runtime | Coordinate state, planning, policy, approval and capability execution | Phase 0 prototype verified |
-| Context Manager | Select and bound relevant working context | Session-aware deterministic retrieval implemented |
-| Reasoning Service | Combine session context and retrieved knowledge for reasoning | Initial Foundation implementation complete |
-| Model Gateway | Provide a stable interface to reasoning providers | Implemented |
-| Local Model Provider | Connect Model Gateway to local inference runtime | `llama.cpp` provider implemented |
-| Vault Adapter | Safely search and read Obsidian knowledge | Read-only implementation complete |
-| Policy and Approval Engine | Enforce scope and operator approval | Phase 0 implementation verified |
-| Capability Registry | Register and resolve bounded executable behaviour | Phase 0 implementation verified |
-| Plugin Manager | Future richer capability lifecycle and discovery | Planned |
-| Kali Agent | Perform approved actions on the attack VM | Planned |
-| Lab Monitor | Report Proxmox, VM, network and service state | Planned |
-| Evidence Manager | Store and reference output, screenshots and findings | Planned |
-| Audit Logger | Record requests, decisions, approvals and executions | Planned beyond current prototype logging |
-| Display Controller | Place relevant context on designated screens | Planned |
-| Speech Services | Speech-to-text, text-to-speech and spoken workflow input | Planned |
+|Component|Primary responsibility|Current state|
+|---|---|---|
+|Operator Interface|Accept requests and present results|First usable terminal CLI implemented|
+|Sentinel Session|Own operator-facing live session context|Initial in-memory implementation complete|
+|Agent Runtime|Coordinate state, planning, policy, approval and capability execution|Phase 0 prototype verified|
+|Context Manager|Select and bound relevant working context|Session-aware deterministic retrieval implemented|
+|Reasoning Service|Combine session context and retrieved knowledge for reasoning|Initial Foundation implementation complete|
+|Model Gateway|Provide a stable interface to reasoning providers|Implemented|
+|Local Model Provider|Connect Model Gateway to local inference runtime|`llama.cpp` provider implemented|
+|Vault Adapter|Safely search and read Obsidian knowledge|Read-only implementation complete|
+|Policy and Approval Engine|Enforce scope and operator approval|Phase 0 implementation verified|
+|Capability Registry|Register and resolve bounded executable behaviour|Phase 0 implementation verified|
+|Plugin Manager|Future richer capability lifecycle and discovery|Planned|
+|Kali Agent|Perform approved actions on the attack VM|Planned|
+|Lab Monitor|Report Proxmox, VM, network and service state|Planned|
+|Evidence Manager|Store and reference output, screenshots and findings|Planned|
+|Audit Logger|Record requests, decisions, approvals and executions|Planned beyond current prototype logging|
+|Display Controller|Place relevant context on designated screens|Planned|
+|Speech Services|Speech-to-text, text-to-speech and spoken workflow input|Planned|
 
 ---
 
@@ -44,7 +47,7 @@ The first usable interface is the terminal CLI.
 
 It supports explicit commands including:
 
-```text
+```
 /help
 /target
 /objective
@@ -67,9 +70,13 @@ The interface must not contain pentesting logic or own authoritative state.
 Future interfaces may include:
 
 - voice;
+
 - desktop UI;
+
 - multi-monitor views;
+
 - local web UI.
+
 
 These should use the same session and service boundaries rather than duplicate workflow state.
 
@@ -77,29 +84,37 @@ These should use the same session and service boundaries rather than duplicate w
 
 ## Sentinel Session
 
-The `SentinelSession` is the operator-facing working-session boundary.
+The `SentinelSession` is the operator-facing working-session boundary.
 
 It currently owns:
 
 - objective;
-- access to the underlying `EngagementState`.
 
-The wrapped `EngagementState` owns:
+- access to the underlying `EngagementState`.
+
+
+The wrapped `EngagementState` owns:
 
 - target;
+
 - phase;
+
 - observations;
+
 - findings;
+
 - completed actions;
+
 - evidence.
 
-The session provides immutable `SessionStatus` snapshots to consumers.
+
+The session provides immutable `SessionStatus` snapshots to consumers.
 
 The current session is in-memory only.
 
 Persistence and automatic session resumption remain future work.
 
-See [Session Model](<Session Model>).
+See [Session Model](https://chatgpt.com/c/Session%20Model).
 
 ---
 
@@ -110,12 +125,19 @@ The Agent Runtime coordinates the proven execution control loop.
 It is responsible for:
 
 - engagement state;
+
 - planner coordination;
+
 - policy evaluation;
+
 - operator approval;
+
 - capability resolution;
+
 - approved execution;
+
 - recording completed actions.
+
 
 The Agent Runtime remains independent of the language model.
 
@@ -134,17 +156,29 @@ It sits between Sentinel's durable knowledge sources and the Reasoning Service a
 Its current implementation can use:
 
 - the operator query;
-- the current `SessionStatus`;
+
+- the current `SessionStatus`;
+
 - target;
+
 - objective;
+
 - workflow phase;
+
 - recorded observations;
+
 - matching vault notes;
+
 - note paths;
+
 - note contents;
+
 - meaningful terms extracted from conversational queries;
+
 - directly linked notes; and
+
 - unresolved vault links.
+
 
 ### Session-Aware Retrieval
 
@@ -156,7 +190,7 @@ This allows a broad operator question such as:
 
 to be interpreted alongside known session state such as:
 
-```text
+```
 Target: 10.10.10.10
 Objective: web enumeration
 Phase: enumeration
@@ -174,36 +208,36 @@ Before constructing working context, Sentinel distinguishes between the major kn
 
 The initial retrieval intents are:
 
-```text
+```
 ENGAGEMENT
 LAB
 SENTINEL
 GENERAL
 ```
 
-`ENGAGEMENT` is used for active authorised assessment and training work.
+`ENGAGEMENT` is used for active authorised assessment and training work.
 
 Typical eligible knowledge includes:
 
-```text
+```
 Knowledge/
 Templates/
 Machines/<resolved current engagement>/
 ```
 
-`LAB` is used for questions about the operator's own lab infrastructure and primarily retrieves from:
+`LAB` is used for questions about the operator's own lab infrastructure and primarily retrieves from:
 
-```text
+```
 Lab/
 ```
 
-`SENTINEL` is used for questions about Project Sentinel itself and primarily retrieves from:
+`SENTINEL` is used for questions about Project Sentinel itself and primarily retrieves from:
 
-```text
+```
 Project Sentinel/
 ```
 
-`GENERAL` provides a less restrictive fallback when a request cannot be confidently assigned to one of the explicit domains.
+`GENERAL` provides a less restrictive fallback when a request cannot be confidently assigned to one of the explicit domains.
 
 Explicit query intent takes priority over the presence of an active engagement.
 
@@ -215,7 +249,7 @@ Machine-specific knowledge is isolated by engagement.
 
 Notes beneath:
 
-```text
+```
 Machines/<machine>/
 ```
 
@@ -236,15 +270,25 @@ Eligible candidate notes are ranked deterministically before the working context
 Ranking can consider signals including:
 
 - operator-query terms;
+
 - session-derived terms;
+
 - title matches;
+
 - path matches;
+
 - content matches;
+
 - objective relevance;
+
 - phase relevance;
+
 - observed services;
+
 - target association; and
+
 - knowledge domain.
+
 
 The current ranking mechanism is deliberately simple and inspectable.
 
@@ -256,7 +300,7 @@ The Context Manager can include directly linked Obsidian notes, but retrieval bo
 
 A permitted engagement note cannot bypass domain or target isolation merely by linking to:
 
-```text
+```
 Lab/
 Project Sentinel/
 Machines/<unrelated engagement>/
@@ -268,19 +312,19 @@ Linked-note expansion therefore remains subject to the same retrieval boundaries
 
 The Context Manager currently enforces both:
 
-```text
+```
 max_notes
 ```
 
 and:
 
-```text
+```
 max_context_chars
 ```
 
 The current default context-content budget is:
 
-```text
+```
 12,000 characters
 ```
 
@@ -291,15 +335,25 @@ The current budget remains intentionally simple.
 Future strategies may include:
 
 - tokenizer-aware budgeting;
+
 - semantic similarity;
+
 - BM25-style ranking;
+
 - richer source weighting;
+
 - metadata-aware retrieval;
+
 - recency;
+
 - confidence;
+
 - section extraction;
+
 - embeddings; and
+
 - more sophisticated intent classification.
+
 
 The responsibility remains the same:
 
@@ -318,18 +372,27 @@ The Reasoning Service coordinates prepared context with the Model Gateway.
 It currently:
 
 - accepts the operator query;
+
 - requests knowledge context from the Context Manager;
-- obtains a read-only snapshot of the current `SentinelSession`;
+
+- obtains a read-only snapshot of the current `SentinelSession`;
+
 - clearly separates session state from retrieved knowledge;
+
 - preserves source paths;
+
 - exposes unresolved vault links;
+
 - constructs the model-facing prompt;
+
 - submits it through the Model Gateway;
+
 - returns the session snapshot, working context and model response.
+
 
 The current model prompt distinguishes:
 
-```text
+```
 OPERATOR QUERY
 
 CURRENT SESSION
@@ -350,18 +413,26 @@ The Model Gateway isolates Sentinel from a specific reasoning provider or infere
 The current implementation defines:
 
 - `ModelRequest`;
+
 - `ModelResponse`;
+
 - `ModelProvider`;
+
 - `ModelGateway`.
+
 
 It validates prompts and delegates generation through the configured provider contract.
 
 The current Model Gateway does not yet implement:
 
 - automatic model routing;
+
 - multiple live reasoning tiers;
+
 - Frontier escalation;
+
 - performance-based provider selection.
+
 
 Those capabilities can be introduced later without changing the callers that already use the gateway.
 
@@ -371,17 +442,17 @@ Models do not receive direct shell, filesystem or network access merely by being
 
 ## Local Model Provider
 
-The first real local provider is `LlamaCppProvider`.
+The first real local provider is `LlamaCppProvider`.
 
-It communicates with a local `llama.cpp` server using the OpenAI-compatible chat-completions endpoint on:
+It communicates with a local `llama.cpp` server using the OpenAI-compatible chat-completions endpoint on:
 
-```text
+```
 127.0.0.1:8080
 ```
 
 The first proving model is:
 
-```text
+```
 Qwen3 1.7B Q4_K_M
 ```
 
@@ -404,17 +475,27 @@ The Vault Adapter is the controlled read-only interface to the configured Obsidi
 Current operations include:
 
 - search Markdown notes;
+
 - read a selected Markdown note;
+
 - search nested directories;
+
 - preserve relative source paths;
+
 - prevent path traversal outside the configured vault;
+
 - resolve unique Obsidian wikilinks;
+
 - resolve explicit path wikilinks;
+
 - normalise note aliases and headings at note level;
+
 - detect ambiguous links;
+
 - extract wikilinks.
 
-The current Foundation implementation deliberately does **not** provide automatic note creation, append or silent rewriting.
+
+The current Foundation implementation deliberately does **not** provide automatic note creation, append or silent rewriting.
 
 Future write capabilities should be introduced separately and explicitly rather than expanding read access into write authority by accident.
 
@@ -427,11 +508,17 @@ This component decides whether a proposed executable action is allowed.
 Checks include or will include:
 
 - active authorised scope;
+
 - target identity;
+
 - capability risk;
+
 - required operator approval;
+
 - allowed behaviour;
+
 - data-sharing restrictions.
+
 
 Its decision is independent of model confidence.
 
@@ -441,20 +528,24 @@ The current Phase 0 implementation is intentionally small but verifies the separ
 
 ## Capability Registry
 
-The current Phase 0 execution boundary is provided by `CapabilityRegistry`.
+The current Phase 0 execution boundary is provided by `CapabilityRegistry`.
 
 A capability has a stable name, description and callable handler.
 
 The registry:
 
 - rejects duplicate registrations;
+
 - resolves only explicitly registered capabilities;
+
 - prevents unavailable actions from executing;
+
 - allows capability behaviour to be tested independently.
+
 
 The current simulated capabilities include:
 
-```text
+```
 enumerate_http
 review_observations
 ```
@@ -469,7 +560,7 @@ The future Plugin Manager will provide richer lifecycle and capability managemen
 
 A mature plugin definition may include:
 
-```yaml
+```
 name:
 version:
 purpose:
@@ -496,11 +587,17 @@ The Kali Agent will provide a restricted execution point on the attack VM.
 Potential initial responsibilities include:
 
 - report agent health;
+
 - confirm current user and environment;
+
 - inspect approved files or tool output;
+
 - run narrowly allowlisted, operator-approved commands;
+
 - return stdout, stderr, exit status and output locations;
+
 - send execution records to the audit layer.
+
 
 The agent must not expose a general unauthenticated shell or accept arbitrary model-generated commands.
 
@@ -515,10 +612,15 @@ The Lab Monitor will expose bounded infrastructure state to Sentinel.
 Potential sources include:
 
 - Proxmox;
+
 - virtual machines;
+
 - networking;
+
 - services;
+
 - host health.
+
 
 Knowledge of infrastructure should not imply unrestricted control over it.
 
@@ -533,13 +635,21 @@ The Evidence Manager will organise assessment artefacts.
 It should manage references to:
 
 - raw command output;
+
 - scans and exported tool data;
+
 - screenshots;
+
 - request and response captures;
+
 - proof-of-concept files;
+
 - findings and remediation notes;
+
 - timestamps;
+
 - target metadata.
+
 
 Large raw artefacts may live outside the vault, with durable references stored in Obsidian.
 
@@ -553,7 +663,7 @@ The Audit Logger will preserve the operational history of Sentinel.
 
 Likely event fields include:
 
-```yaml
+```
 timestamp:
 session_id:
 operator:
@@ -585,11 +695,17 @@ A particularly important use case is real-time capture of operator reasoning whi
 Spoken input may eventually be classified into:
 
 - observations;
+
 - hypotheses;
+
 - decisions;
+
 - questions;
+
 - operator notes;
+
 - documentation candidates.
+
 
 Speech should feed the same Session Model used by the CLI.
 
@@ -600,17 +716,29 @@ It should not create a parallel workflow architecture.
 ## Component Rules
 
 - Components communicate through explicit interfaces.
+
 - Interfaces do not own authoritative session state.
+
 - Sentinel owns state; models receive selected context.
+
 - The Context Manager controls model-facing context size and retrieval boundaries.
+
 - Models reason and may propose.
+
 - Policy determines whether executable behaviour may proceed.
+
 - Capabilities perform bounded executable behaviour.
+
 - A provider contract does not grant filesystem, vault, network or tool authority.
+
 - Active operations require appropriate target and scope context.
+
 - Machine-specific knowledge must remain isolated to the appropriate engagement.
+
 - Durable knowledge belongs in the operator-controlled knowledge system.
+
 - Failure in an optional component should degrade capability rather than corrupt durable state.
+
 
 ---
 
@@ -618,7 +746,7 @@ It should not create a parallel workflow architecture.
 
 The current implemented Foundation path is:
 
-```text
+```
 Operator
     ↓
 Sentinel CLI
@@ -658,21 +786,26 @@ The existing Phase 0 execution path remains a separate control path rather than 
 
 Current complete Sentinel regression baseline:
 
-> **PASS — 107/107 automated tests**
+> **PASS — 137/137 automated tests**
 
 The local reasoning path has also been exercised manually against the real wider Obsidian knowledge vault.
 
 Live retrieval testing has demonstrated:
 
 - session-aware retrieval;
+
 - deterministic candidate ranking;
+
 - isolation of unrelated machine engagements;
+
 - separation between engagement, Lab and Project Sentinel knowledge; and
+
 - substantially cleaner model-facing context for engagement reasoning.
+
 
 The latest representative web-enumeration test retrieved:
 
-```text
+```
 Sources:
 - Knowledge/Nmap.md
 ```
@@ -685,12 +818,18 @@ This exposed the next limitation: operational knowledge quality and structure ar
 
 ## Suggested Follow-on Notes
 
-- [Security Model](<Security Model>)
-- [Plugin Architecture](<Plugin Architecture>)
-- [Session Model](<Session Model>)
-- [Evidence Architecture](<Evidence Architecture>)
-- [Deployment Architecture](<Deployment Architecture>)
-- [Foundation Release](<Foundation Release>)
+- [Security Model](https://chatgpt.com/c/Security%20Model)
+
+- [Plugin Architecture](https://chatgpt.com/c/Plugin%20Architecture)
+
+- [Session Model](https://chatgpt.com/c/Session%20Model)
+
+- [Evidence Architecture](https://chatgpt.com/c/Evidence%20Architecture)
+
+- [Deployment Architecture](https://chatgpt.com/c/Deployment%20Architecture)
+
+- [Foundation Release](https://chatgpt.com/c/Foundation%20Release)
+
 
 ---
 
@@ -699,15 +838,27 @@ This exposed the next limitation: operational knowledge quality and structure ar
 Important remaining decisions include:
 
 - persistent session storage format;
+
 - broader Obsidian vault configuration;
+
 - knowledge-root scoping;
+
 - future evolution of deterministic relevance ranking;
+
 - operational knowledge architecture;
+
 - authoritative Reference Corpus implementation;
+
 - first safe vault write capability;
+
 - Kali Agent transport and authentication;
+
 - audit-log storage;
+
 - first real bounded security-tool integrations;
+
 - first useful voice-capture workflow;
+
 - eventual Local Reasoning model;
+
 - criteria for controlled Frontier escalation.

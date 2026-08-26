@@ -20,7 +20,7 @@ A reasoning model may receive a selected read-only snapshot of session state, bu
 
 The first implementation is provided by:
 
-```text
+```
 SentinelSession
 ```
 
@@ -28,7 +28,7 @@ SentinelSession
 
 The current shape is:
 
-```text
+```
 SentinelSession
 ├── objective
 │
@@ -59,7 +59,7 @@ The current engagement or learning target.
 
 Example:
 
-```text
+```
 10.10.10.10
 ```
 
@@ -73,7 +73,7 @@ Describes what the operator is currently trying to achieve.
 
 Examples:
 
-```text
+```
 web enumeration
 Linux privilege escalation
 review the lab architecture
@@ -89,7 +89,7 @@ Describes where the operator currently is within the workflow.
 
 Examples:
 
-```text
+```
 enumeration
 initial access
 privilege escalation
@@ -107,13 +107,13 @@ Observations represent information deliberately recorded into engagement state.
 
 They may be structured:
 
-```text
+```
 80/tcp open http
 ```
 
 or preserved as free-form operator observations:
 
-```text
+```
 The login page appears to be custom-built
 ```
 
@@ -158,12 +158,19 @@ Interfaces and reasoning components should not receive mutable state containers 
 The current session therefore exposes a frozen `SessionStatus` snapshot containing:
 
 - target;
+
 - objective;
+
 - phase;
+
 - observations;
+
 - findings;
+
 - completed actions;
+
 - evidence.
+
 
 Mutable lists from `EngagementState` are represented as tuples in the snapshot.
 
@@ -179,7 +186,7 @@ The current CLI uses explicit slash commands for authoritative session changes.
 
 Examples:
 
-```text
+```
 /target 10.10.10.10
 /objective web enumeration
 /phase enumeration
@@ -190,7 +197,7 @@ Ordinary natural-language conversation does not silently mutate session state.
 
 For example:
 
-```text
+```
 I wonder if the web service is the most interesting route.
 ```
 
@@ -206,7 +213,7 @@ Future models may assist with proposed state updates.
 
 The preferred pattern is:
 
-```text
+```
 Operator language
       ↓
 Interpretation
@@ -232,7 +239,7 @@ For each reasoning request it obtains a read-only `SessionStatus` snapshot.
 
 Model-facing session context currently includes:
 
-```text
+```
 CURRENT SESSION
 
 Target:
@@ -247,7 +254,7 @@ Evidence:
 
 This session information is clearly separated from:
 
-```text
+```
 RETRIEVED KNOWLEDGE
 ```
 
@@ -261,7 +268,7 @@ The session layer exists specifically so operator interfaces remain replaceable.
 
 Current:
 
-```text
+```
 CLI
   ↓
 SentinelSession
@@ -269,7 +276,7 @@ SentinelSession
 
 Accepted future direction:
 
-```text
+```
 CLI ───────┐
            │
 Voice ─────┼──> SentinelSession
@@ -292,23 +299,29 @@ The aim is to preserve reasoning that would otherwise have to be reconstructed r
 Future spoken material may be classified separately as:
 
 - confirmed observation;
+
 - hypothesis;
+
 - operator note;
+
 - decision;
+
 - question;
+
 - documentation candidate.
+
 
 The raw transcript should remain distinguishable from model-derived interpretation.
 
 A speculative statement such as:
 
-```text
+```
 I think this might be a cron job, but I'm not sure.
 ```
 
 must not silently become:
 
-```text
+```
 Confirmed observation: cron job exists.
 ```
 
@@ -327,18 +340,25 @@ This is intentional for the first usable CLI.
 Future persistence should support:
 
 - saving sessions;
+
 - loading previous sessions;
+
 - selecting an active engagement;
+
 - automatic resumption of the last active engagement where appropriate;
+
 - durable timestamps;
+
 - session history;
+
 - operator-inspectable corrections.
+
 
 Persistence should be introduced behind the session boundary rather than implemented directly by the CLI.
 
 A likely future shape is:
 
-```text
+```
 SentinelSession
       ↓
 SessionStore
@@ -362,12 +382,19 @@ A model may eventually recommend or propose a change.
 It does not directly gain the authority to mutate:
 
 - target;
+
 - objective;
+
 - phase;
+
 - observations;
+
 - findings;
+
 - completed actions;
+
 - evidence.
+
 
 This preserves the Phase 0 principle that reasoning and authority are separate.
 
@@ -382,13 +409,17 @@ The dedicated session suite currently passes:
 Additional CLI and Reasoning Service tests verify that:
 
 - CLI state commands update the live session;
+
 - the same session instance is shared with the Reasoning Service;
+
 - target, objective, phase and observations reach the model-facing prompt;
+
 - status snapshots do not expose mutable engagement-state lists.
+
 
 The complete Sentinel regression baseline is:
 
-> **PASS — 107/107 automated tests**
+> **PASS — 137/137 automated tests**
 
 ---
 
@@ -399,15 +430,25 @@ The next meaningful Session Model improvements should be driven by actual use ra
 Likely areas include:
 
 - persistent session storage;
+
 - explicit session start/select/resume behaviour;
+
 - hypotheses;
+
 - decisions;
+
 - questions;
+
 - operator reasoning;
+
 - documentation candidates;
+
 - richer findings and evidence workflows;
+
 - timestamps;
+
 - relationship between session records and durable engagement notes.
+
 
 The model should remain replaceable throughout these changes.
 
@@ -416,8 +457,13 @@ The model should remain replaceable throughout these changes.
 ## Related Documents
 
 - [[Architecture]]
+
 - [[Core Components]]
+
 - [[Foundation Release]]
+
 - [[Requirements]]
+
 - [[ADR-004 Human-Led, AI-Assisted]]
+
 - [[ADR-005 Agent Runtime Independent of Reasoning Model]]

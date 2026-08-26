@@ -14,6 +14,8 @@ Project Sentinel is intended to reduce the cognitive overhead surrounding techni
 
 The long-term system should help maintain engagement context, surface relevant knowledge and methodology, organise evidence, preserve reasoning, support documentation and assist with repeatable workflows so that the operator can devote more attention to understanding the problem itself.
 
+For a transparent account of how I have developed this project with OpenAI, see [[AI-Assisted Development and Authorship]].
+
 ---
 
 ## Project Sentinel and Sentinel
@@ -29,17 +31,29 @@ This repository is the **Project Sentinel Vault** and acts as the project's arch
 It contains:
 
 - vision and guiding principles;
+
 - requirements;
+
 - architecture;
+
 - Architectural Decision Records;
+
 - roadmap and release planning;
+
 - development history;
+
 - test records;
+
 - implementation rationale;
+
 - hardware planning;
+
 - security and trust boundaries;
+
 - Standard Operating Procedures;
+
 - future capability design.
+
 
 The Project Sentinel Vault is maintained in Obsidian and evolves alongside the software.
 
@@ -54,20 +68,35 @@ The Sentinel software repository remains separate from the Obsidian vault.
 Its current implementation contains:
 
 - structured engagement state;
+
 - observation parsing;
+
 - deterministic planning;
+
 - policy evaluation;
+
 - explicit operator approval;
+
 - capability registration and bounded execution;
+
 - operator-facing session state;
-- a persistent terminal interaction loop;
+
+- an interactive terminal command loop;
+
 - a read-only Obsidian Vault Adapter;
+
 - conversational retrieval coordination;
+
 - bounded Context Management;
+
 - session-aware reasoning;
+
 - a provider-independent Model Gateway;
+
 - a real local `llama.cpp` model provider;
+
 - automated regression tests.
+
 
 Sentinel application repository:
 
@@ -90,19 +119,28 @@ A planner or language model may recommend or propose something, but Sentinel ret
 For an executable action to proceed through the current control architecture, it must:
 
 1. pass policy;
+
 2. receive operator approval where required;
+
 3. resolve to an explicitly registered capability.
+
 
 The introduction of a real local language model has not changed this principle.
 
 The current model has no direct authority over:
 
 - engagement state;
+
 - policy;
+
 - approval;
+
 - vault mutation;
+
 - capability registration;
+
 - execution.
+
 
 ---
 
@@ -112,7 +150,7 @@ Project Sentinel distinguishes development increments from software release vers
 
 Current development history includes:
 
-```text
+```
 Phase 0
 ├── Phase 0.1 — Minimal Control Loop
 └── Phase 0.2 — Structured State and Capability Registry
@@ -135,7 +173,7 @@ Formal versions such as `v0.1.0` or `v1.0.0` are reserved for future software re
 
 Project Sentinel is developed through small, understandable and testable increments.
 
-```text
+```
 Design
   |
   v
@@ -171,13 +209,21 @@ Phase 0 validated Sentinel's control architecture independently of AI model qual
 It proved that Sentinel can:
 
 - maintain engagement state;
+
 - accept structured observations;
+
 - propose a next action;
+
 - evaluate the action through policy;
+
 - preserve operator approval;
+
 - resolve bounded capabilities;
+
 - record successful actions;
+
 - operate independently of a reasoning model.
+
 
 Phase 0 completed with:
 
@@ -210,11 +256,17 @@ Foundation 0.1 established the provider-independent reasoning boundary.
 It introduced:
 
 - `ModelRequest`;
+
 - `ModelResponse`;
+
 - `ModelProvider`;
+
 - `ModelGateway`;
+
 - fake-provider substitution;
+
 - prompt validation.
+
 
 The complete regression suite reached:
 
@@ -231,16 +283,27 @@ No real model was required at this stage.
 Foundation 0.2 established:
 
 - read-only Markdown retrieval;
+
 - recursive vault search;
+
 - nested notes;
+
 - path-traversal protection;
+
 - Obsidian wikilink awareness;
+
 - ambiguity handling;
+
 - provenance-preserving `VaultNote` objects;
+
 - bounded context selection;
+
 - one-hop linked-note retrieval;
+
 - unresolved-link tracking;
+
 - a Reasoning Service connecting retrieval to the Model Gateway.
+
 
 The complete Sentinel regression suite reached:
 
@@ -261,12 +324,19 @@ A `SentinelSession` now provides operator-facing live session state.
 It tracks:
 
 - target;
+
 - objective;
+
 - methodology phase;
+
 - observations;
+
 - findings;
+
 - completed actions;
+
 - evidence references.
+
 
 State remains owned by Sentinel.
 
@@ -278,7 +348,7 @@ Sentinel now runs as a persistent terminal application.
 
 Explicit slash commands perform deterministic operations:
 
-```text
+```
 /target
 /objective
 /phase
@@ -299,7 +369,7 @@ The Context Manager now supports simple conversational query decomposition.
 
 A question such as:
 
-```text
+```
 What does my vault say about Proxmox?
 ```
 
@@ -312,11 +382,13 @@ Live testing exposed that limiting the number of notes alone does not reliably l
 The Context Manager therefore now enforces both:
 
 - maximum note count;
+
 - maximum model-facing character budget.
+
 
 The current content budget is:
 
-```text
+```
 12,000 characters
 ```
 
@@ -326,7 +398,7 @@ This is an initial deterministic approximation.
 
 The model prompt now combines:
 
-```text
+```
 OPERATOR QUERY
 +
 CURRENT SESSION
@@ -342,7 +414,7 @@ The current live session can therefore influence reasoning without being owned b
 
 The first real local provider uses:
 
-```text
+```
 LlamaCppProvider
         ↓
 llama.cpp
@@ -352,7 +424,7 @@ Qwen3 1.7B Q4_K_M
 
 The development model server runs locally on the Mac and listens only on loopback:
 
-```text
+```
 127.0.0.1:8080
 ```
 
@@ -362,7 +434,7 @@ The current small Qwen model is a proving engine rather than a permanent model c
 
 A live Foundation session was successfully exercised with:
 
-```text
+```
 Target: 10.10.10.10
 Objective: web enumeration
 Phase: enumeration
@@ -374,28 +446,34 @@ Observations:
 
 The operator asked:
 
-```text
+```
 Given my current session and the knowledge in my vault, what should I focus on next?
 ```
 
 Sentinel successfully:
 
 - preserved live session state;
+
 - retrieved real Obsidian knowledge;
+
 - bounded model context;
+
 - preserved source paths;
+
 - generated a real local model request;
+
 - returned a visible locally generated answer.
+
 
 The full regression baseline is now:
 
-> **PASS — 107/107 automated tests**
+> **PASS — 137/137 automated tests**
 
 ---
 
 # Current Foundation Architecture
 
-```text
+```
 Operator
     ↓
 Sentinel CLI
@@ -432,17 +510,29 @@ The existing Phase 0 control path remains separate and authoritative for executa
 Sentinel can currently be launched locally and used to:
 
 - set an engagement target;
+
 - set an operator objective;
+
 - set a methodology phase;
+
 - record structured observations;
+
 - record free-form observations;
+
 - inspect current session state;
+
 - search a real Obsidian knowledge root;
+
 - open retrieved Markdown notes;
+
 - ask natural-language questions;
+
 - combine live session context with retrieved knowledge;
+
 - send bounded context to a real local model;
+
 - show the source paths used for reasoning.
+
 
 This is deliberately basic.
 
@@ -469,14 +559,23 @@ The wider Obsidian vault is intended to become Sentinel's broad operator-control
 It may eventually contain:
 
 - Project Sentinel documentation;
+
 - penetration-testing methodology;
+
 - Standard Operating Procedures;
+
 - laboratory documentation;
+
 - previous engagements;
+
 - machine write-ups;
+
 - templates;
+
 - personal technical knowledge;
+
 - other operator-curated knowledge.
+
 
 Project Sentinel itself is therefore only one knowledge domain.
 
@@ -491,8 +590,11 @@ The current Vault Adapter remains read-only.
 Project Sentinel defines three logical reasoning tiers:
 
 - **Local Fast**
+
 - **Local Reasoning**
+
 - **Frontier**
+
 
 The first real proving model currently occupies the Local Fast role.
 
@@ -501,10 +603,15 @@ Frontier remains optional and explicitly controlled.
 External reasoning must never implicitly grant access to:
 
 - the web;
+
 - laboratory systems;
+
 - local tools;
+
 - the vault;
+
 - private engagement data.
+
 
 ---
 
@@ -515,19 +622,33 @@ The Foundation Release is not yet complete.
 Important remaining areas include:
 
 - broader Obsidian knowledge integration;
+
 - pentesting methodology and SOP retrieval;
+
 - useful templates and write-up workflows;
+
 - persistent sessions;
+
 - session resumption;
+
 - hypotheses and decisions;
+
 - operator reasoning capture;
+
 - persistent memory;
+
 - improved retrieval relevance;
+
 - token-aware context budgeting;
+
 - Reference Corpus retrieval;
+
 - evidence workflows;
+
 - continued integration between reasoning and the Agent Runtime;
+
 - eventual voice capture after the text workflow is better understood.
+
 
 ---
 
@@ -535,7 +656,7 @@ Important remaining areas include:
 
 The Project Sentinel Vault is organised around the responsibilities involved in designing, developing and operating the system.
 
-```text
+```
 Project Sentinel
 ├── Vision
 ├── Requirements
@@ -556,12 +677,19 @@ The exact structure will continue to evolve.
 The purpose of the Project Sentinel Vault is to preserve:
 
 - what the system is intended to become;
+
 - why architectural decisions were made;
+
 - what has actually been implemented;
+
 - how behaviour was verified;
+
 - what failed during development;
+
 - why changes were made;
+
 - what remains planned.
+
 
 ---
 
@@ -583,7 +711,7 @@ The purpose of the Project Sentinel Vault is to preserve:
 
 **Foundation 0.3 — First Usable Local CLI and Local Reasoning Integration:** Verified
 
-**Current Sentinel regression baseline:** 107/107 tests passing
+**Current Sentinel regression baseline:** 137/137 tests passing
 
 **Current operator interface:** Local terminal CLI
 

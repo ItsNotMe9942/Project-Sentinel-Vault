@@ -1,4 +1,3 @@
-
 This log records meaningful events, constraints and discoveries encountered while building Project Sentinel.
 
 It is intentionally selective.
@@ -18,13 +17,21 @@ This created **Phase 0 — Agent Runtime Prototype**, beginning with **Phase 0.1
 Phase 0.1 validated the basic control path using deterministic and simulated components:
 
 - engagement state;
+
 - proposed actions;
+
 - deterministic planning;
+
 - policy evaluation;
+
 - explicit operator approval;
+
 - simulated capability execution;
+
 - state updates;
+
 - basic automated policy tests.
+
 
 The hardware constraint did not become a permanent architectural requirement.
 
@@ -35,10 +42,15 @@ This principle is recorded in [[ADR-005 Agent Runtime Independent of Reasoning M
 Related:
 
 - [[Phase 0 - Agent Runtime Prototype]]
+
 - [[Architecture]]
+
 - [[Core Components]]
+
 - [[ADR-004 Human-Led, AI-Assisted]]
+
 - [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+
 
 ---
 
@@ -51,8 +63,11 @@ The initial policy suite passed **2/2 tests**.
 Manual verification also demonstrated:
 
 - approved-action behaviour;
+
 - operator decline;
+
 - denial of a scoped action when no target is identified.
+
 
 Testing exposed an important prototype limitation.
 
@@ -87,9 +102,13 @@ Phase 0.2 began with the first structured-state increment.
 A minimal `Observation` model was introduced containing:
 
 - human-readable description;
+
 - optional service;
+
 - optional port;
+
 - optional protocol.
+
 
 `EngagementState` was updated to represent observations as structured objects.
 
@@ -113,7 +132,7 @@ The parser remained deliberately narrow.
 
 It recognised simple service observations in the form:
 
-```text
+```
 <port>/<protocol> open <service>
 ```
 
@@ -140,17 +159,24 @@ A `CapabilityRegistry` owns the set of capabilities deliberately available to Se
 The Agent Runtime remains responsible for:
 
 - planning;
+
 - policy;
+
 - approval;
+
 - execution coordination.
+
 
 Capability-specific behaviour remains outside the runtime.
 
 The registry:
 
 - rejects duplicate registrations;
+
 - refuses unregistered capability resolution;
+
 - exposes only deliberately registered handlers.
+
 
 Approved actions execute only if a matching capability exists.
 
@@ -183,11 +209,17 @@ Instead, **Foundation 0.1 — Model Gateway Boundary** established the provider-
 The implementation introduced:
 
 - `ModelRequest`;
+
 - `ModelResponse`;
+
 - `ModelProvider`;
+
 - `ModelGateway`;
+
 - fake-provider substitution;
+
 - empty-prompt validation.
+
 
 This allows reasoning engines to be exchanged without transferring state, policy or execution responsibility into model-specific integration.
 
@@ -212,19 +244,33 @@ A `VaultAdapter` was introduced.
 It supports:
 
 - safe Markdown reads;
+
 - nested notes;
+
 - rejection of paths outside the configured root;
+
 - recursive Markdown search;
+
 - case-insensitive matching;
+
 - path and content matching;
+
 - multiple results;
+
 - empty-query rejection;
+
 - basic Obsidian wikilink resolution;
+
 - explicit path links;
+
 - alias and heading normalisation;
+
 - ambiguity rejection;
+
 - wikilink extraction;
+
 - duplicate-link removal.
+
 
 A significant design clarification was recorded during this work.
 
@@ -233,11 +279,17 @@ The Obsidian vault is intended to become Sentinel's broader knowledge base rathe
 Project Sentinel documentation may exist alongside:
 
 - lab infrastructure;
+
 - penetration-testing methodology;
+
 - SOPs;
+
 - previous engagements;
+
 - templates;
+
 - other technical knowledge.
+
 
 The Sentinel software itself remains outside the vault.
 
@@ -258,13 +310,21 @@ The Context Manager determines which knowledge enters working context.
 The initial Context Manager:
 
 - accepts an intentional query;
+
 - retrieves matching notes;
+
 - preserves source paths;
+
 - follows one level of wikilinks;
+
 - avoids duplicate notes;
+
 - records missing or ambiguous links;
+
 - limits the number of context notes;
+
 - avoids recursive vault crawling.
+
 
 Focused testing passed:
 
@@ -279,13 +339,21 @@ A `ReasoningService` connected the Context Manager to the previously verified Mo
 The Reasoning Service:
 
 - accepts an operator query;
+
 - requests bounded context;
+
 - preserves the query;
+
 - includes note content and source paths;
+
 - exposes unresolved vault relationships;
+
 - constructs a model-facing prompt;
+
 - sends that prompt through the Model Gateway;
+
 - returns both context and response.
+
 
 No real model was required to prove this path.
 
@@ -308,7 +376,9 @@ Before moving into the first usable CLI, the Project Sentinel vault was reconcil
 A naming distinction was formalised:
 
 - Phase and Foundation `0.x` labels represent development increments;
+
 - semantic software versions such as `v0.1.0` are reserved for future releases and are not currently in use.
+
 
 The Foundation roadmap, Development Log, Requirements terminology and Project Sentinel README were updated to reflect the actual state of development.
 
@@ -327,13 +397,21 @@ It adds the current operator objective while preserving the Phase 0 state model.
 The initial session supports:
 
 - target;
+
 - objective;
+
 - phase;
+
 - structured observations;
+
 - free-form observations;
+
 - findings;
+
 - completed actions;
+
 - evidence.
+
 
 A frozen `SessionStatus` snapshot allows interfaces and reasoning components to inspect state without owning mutable state lists.
 
@@ -341,7 +419,7 @@ This was an intentional architectural preparation for future interfaces.
 
 The design allows:
 
-```text
+```
 CLI ─────┐
          ├── SentinelSession
 Voice ───┘
@@ -367,7 +445,7 @@ The interface deliberately uses a hybrid interaction model.
 
 Explicit slash commands perform deterministic operations:
 
-```text
+```
 /help
 /target
 /objective
@@ -401,7 +479,7 @@ Focused CLI testing initially introduced 18 tests.
 
 The first CLI reasoning test asked:
 
-```text
+```
 What does my vault say about Proxmox?
 ```
 
@@ -418,10 +496,15 @@ Rather than weakening the test to ask only for `Proxmox`, the Context Manager wa
 It now:
 
 - tries the complete query first;
+
 - extracts meaningful search terms when no direct match exists;
+
 - removes common conversational filler;
+
 - searches useful terms;
+
 - combines results without duplicates.
+
 
 This preserved the Vault Adapter's simple retrieval responsibility while making conversational retrieval useful.
 
@@ -448,7 +531,9 @@ The next integration step connected live `SentinelSession` state into the reason
 Previously, the Reasoning Service knew:
 
 - the operator query;
+
 - retrieved vault knowledge.
+
 
 It did not yet know the current live engagement.
 
@@ -456,7 +541,7 @@ The updated Reasoning Service receives the same `SentinelSession` instance used 
 
 For each request it obtains a `SessionStatus` snapshot and builds a prompt containing:
 
-```text
+```
 OPERATOR QUERY
 
 CURRENT SESSION
@@ -469,12 +554,19 @@ UNRESOLVED VAULT LINKS
 The current session includes:
 
 - target;
+
 - objective;
+
 - phase;
+
 - observations;
+
 - findings;
+
 - completed actions;
+
 - evidence.
+
 
 The session snapshot remains read-only from the model's perspective.
 
@@ -497,12 +589,19 @@ A real local provider was implemented behind the existing Model Gateway.
 Provider responsibilities include:
 
 - translating `ModelRequest` into the HTTP request;
+
 - selecting the configured model;
+
 - handling connection failures;
+
 - handling HTTP failures;
+
 - validating JSON responses;
+
 - rejecting unexpected response structures;
+
 - returning `ModelResponse`.
+
 
 Focused provider testing passed:
 
@@ -522,13 +621,13 @@ This proved the provider implementation without requiring a live model during au
 
 The first proving model selected was:
 
-```text
+```
 Qwen3 1.7B Q4_K_M
 ```
 
 The model server was deliberately bound to:
 
-```text
+```
 127.0.0.1:8080
 ```
 
@@ -536,13 +635,13 @@ rather than exposed on the wider network.
 
 A direct HTTP test successfully returned:
 
-```text
+```
 Sentinel local model working
 ```
 
 This independently proved:
 
-```text
+```
 Mac
  ↓
 llama.cpp
@@ -564,7 +663,7 @@ A single `SentinelSession` instance is shared between the CLI and Reasoning Serv
 
 The resulting startup path became:
 
-```text
+```
 SentinelSession
       │
       ├── SentinelCLI
@@ -596,13 +695,13 @@ The first real Sentinel model requests reached Qwen successfully but failed with
 
 The llama.cpp logs showed:
 
-```text
+```
 request (8855 tokens) exceeds the available context size (8192 tokens)
 ```
 
 and later:
 
-```text
+```
 request (10239 tokens) exceeds the available context size (8192 tokens)
 ```
 
@@ -622,7 +721,7 @@ A hard `max_context_chars` budget was added.
 
 The current default is:
 
-```text
+```
 12,000 characters
 ```
 
@@ -633,8 +732,11 @@ Only the temporary model-facing note content is truncated when the budget is exh
 Three new Context Manager tests verify:
 
 - oversized-note truncation;
+
 - combined context limits;
+
 - invalid budget rejection.
+
 
 The complete regression suite reached:
 
@@ -650,7 +752,7 @@ After the context-size problem was corrected, the complete model request execute
 
 The server logs showed exactly:
 
-```text
+```
 512 generated tokens
 ```
 
@@ -659,13 +761,15 @@ which matched the provider's `max_tokens=512` allowance.
 The earlier direct model test had shown Qwen returning both:
 
 - `content`;
+
 - `reasoning_content`.
+
 
 The live request had therefore consumed the full generation allowance in model reasoning before producing a visible final response.
 
 For the first Local Fast proving configuration, the server was restarted with:
 
-```text
+```
 --reasoning off
 ```
 
@@ -683,7 +787,7 @@ The full Foundation reasoning path was then exercised successfully.
 
 The live session contained:
 
-```text
+```
 Target: 10.10.10.10
 Objective: web enumeration
 Phase: enumeration
@@ -695,13 +799,13 @@ Observations:
 
 The operator asked:
 
-```text
+```
 Given my current session and the knowledge in my vault, what should I focus on next?
 ```
 
 Sentinel retrieved:
 
-```text
+```
 01 - Requirements/Requirements.md
 02 - Architecture/Architecture.md
 ```
@@ -710,7 +814,7 @@ and returned a visible locally generated Qwen response.
 
 The successful request used approximately:
 
-```text
+```
 2,153 prompt tokens
 328 generated tokens
 ```
@@ -719,7 +823,7 @@ without truncation.
 
 This verified the complete local path:
 
-```text
+```
 Operator
     ↓
 Sentinel CLI
@@ -777,8 +881,6 @@ This should be evaluated through actual use rather than immediately adding more 
 
 ---
 
-
-
 ## Foundation 0.3 Outcome
 
 **Foundation 0.3 — First Usable Local CLI and Local Reasoning Integration: VERIFIED.**
@@ -790,24 +892,35 @@ Current complete regression baseline:
 Manually verified:
 
 - real terminal CLI;
+
 - real Project Sentinel vault search;
+
 - real Markdown note opening;
+
 - live target/objective/phase state;
+
 - structured observations;
+
 - free-form observations;
+
 - conversational retrieval;
+
 - shared session-aware reasoning;
+
 - hard context budgeting;
+
 - real local `llama.cpp` provider;
+
 - real local Qwen inference;
+
 - source-preserving final response.
+
 
 The first usable Sentinel remains deliberately limited.
 
 That limitation is now useful: further work can be driven increasingly by real workflow friction rather than hypothetical capability.
 
 ---
-
 
 ---
 
@@ -826,23 +939,35 @@ This increment moves responsibility for context isolation away from the model an
 Implemented:
 
 - session-aware retrieval using the current objective, phase, observations, services, ports, and findings;
+
 - deterministic ranking of candidate notes;
+
 - target engagement resolution for `Machines/<machine>/` notes;
+
 - isolation of unrelated machine engagements;
+
 - deterministic retrieval intents:
-  - `ENGAGEMENT`
-  - `LAB`
-  - `SENTINEL`
-  - `GENERAL`
+
+    - `ENGAGEMENT`
+
+    - `LAB`
+
+    - `SENTINEL`
+
+    - `GENERAL`
+
 - domain filtering between operational knowledge, lab infrastructure, and Project Sentinel documentation;
+
 - retrieval-boundary enforcement when following linked notes; and
+
 - neutral handling of unclassified root-level notes.
+
 
 ## Live Validation
 
 A representative session was repeatedly tested:
 
-```text
+```
 Target: 10.10.10.10
 Objective: web enumeration
 Phase: enumeration
@@ -854,7 +979,7 @@ Observations:
 
 Earlier iterations retrieved inappropriate context from several domains, including:
 
-```text
+```
 Machines/Jump/
 Project Sentinel/
 Lab/
@@ -864,7 +989,7 @@ This caused the model to reason from unrelated machine findings, Sentinel develo
 
 Following the retrieval changes, the same class of query produced:
 
-```text
+```
 Sources:
 - Knowledge/Nmap.md
 ```
@@ -889,7 +1014,7 @@ Several older Obsidian notes had accidentally been created with a duplicated Mar
 
 Files such as:
 
-```text
+```
 Knowledge/Nmap.md.md
 Machines/Jump/Notes/01 Enumeration.md.md
 ```
@@ -902,7 +1027,7 @@ The wider vault was checked for remaining `*.md.md` files and explicit `.md.md` 
 
 The next development increment will design Sentinel's operational knowledge architecture, beginning with:
 
-```text
+```
 Knowledge/
 └── Enumeration/
 ```
@@ -910,8 +1035,11 @@ Knowledge/
 The design should distinguish between:
 
 - methodology;
+
 - tool knowledge; and
+
 - authoritative reference material.
+
 
 Official upstream documentation and recognised security-testing guidance should be incorporated deliberately rather than copied into the vault without structure.
 
@@ -923,8 +1051,30 @@ The aim is for Sentinel's knowledge to explain not only which tool or command mi
 
 Retrieval is now sufficiently isolated for the project to begin concentrating on structured operational knowledge.
 
----
+## Automated Validation Record — Corrected 26th August 2026
 
+The 24th August retrieval increment added 30 automated tests across Context Manager behaviour, retrieval ranking, local-provider behaviour and Reasoning Service coordination.
+
+The complete suite was rerun with:
+
+```
+python3 -m unittest discover -s tests -v
+```
+
+Verified result:
+
+```
+Ran 137 tests
+OK
+```
+
+> **PASS — 137/137 automated tests**
+
+The original 24th August log entry recorded the implementation and live validation but did not record the new regression baseline. The software README also retained the earlier 107-test figure and documented a discovery command that did not explicitly select the `tests` directory. Both omissions were identified during the 26th August documentation review.
+
+This correction preserves 107 tests as the historical Foundation 0.3 baseline while establishing 137 tests as the verified baseline after the session-aware retrieval and deterministic-intent increment.
+
+---
 
 ### Web Enumeration Methodology Retrieval Validation — 24th August 2026
 
@@ -934,11 +1084,15 @@ The Context Manager retrieved only:
 
 - `Knowledge/Enumeration/Web Enumeration/Web Enumeration Methodology.md`
 
+
 Sentinel then produced session-specific next steps focused on:
 
 - inspecting HTTP behaviour;
+
 - understanding the observed login workflow; and
+
 - identifying application entry points.
+
 
 The response remained within the active web-enumeration domain and did not introduce unrelated machine findings, Lab knowledge, Project Sentinel documentation, or premature exploitation guidance.
 
@@ -959,10 +1113,16 @@ Routine edits and small implementation details belong in Git history.
 The Development Log should preserve enough context to answer:
 
 - what changed;
+
 - why it changed;
+
 - what problem or requirement led to the change;
+
 - what architectural decision resulted;
+
 - how the behaviour was verified;
+
 - what became possible afterwards.
+
 
 The purpose is to preserve the engineering story rather than create a transcript of every development session.
