@@ -108,10 +108,12 @@ Rejected as too restrictive because carefully selected specialist and community 
 - [[Core Components]]
 - [[Long-Term Memory and Identity]]
 - [[Intelligence Routing and Response Lifecycle]]
-- [[ADR-001 Knowledge First]]
-- [[ADR-002 Local First]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-006 Tiered Intelligence and Controlled Frontier Escalation]]
+- [[ADR-001 — Knowledge First]]
+- [[ADR-002 — Local First]]
+- [[ADR-003 — Permission-Driven Execution]]
+- [[ADR-006 — Tiered Intelligence and Controlled Frontier Escalation]]
+
+Related requirements include `REQ-KNW-01`, `REQ-KNW-02`, `REQ-KNW-04` through `REQ-KNW-08` and `REQ-DOC-06`.
 
 ---
 

@@ -96,11 +96,12 @@ Cloud services remain acceptable where they provide additional value without bec
 - [[Requirements]]
 - [[Architecture]]
 - [[Core Components]]
-- [[ADR-001 Knowledge First]]
+- [[ADR-001 — Knowledge First]]
+
+Related requirements include `REQ-KNW-04`, `REQ-CTL-01`, `REQ-CTL-04`, `REQ-EXT-02` and `REQ-EXT-03`.
 
 ---
 
 ## Principle
 
 > **Local by default. External by choice.**
-

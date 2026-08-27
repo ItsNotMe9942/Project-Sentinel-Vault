@@ -1,270 +1,116 @@
-# Project Sentinel Requirements
+## Purpose and Scope
+
+This document defines **what Sentinel should achieve**, not its current implementation or internal architecture.
+
+Current status belongs in the README, Roadmap and Development Log. Architectural responses belong in [[Architecture]] and the relevant Architectural Decision Records.
+
+**Shall** identifies a required target capability, **should** identifies important behaviour that may evolve through testing, and **may** identifies an optional capability. Requirement identifiers should remain stable so designs and tests can refer to them.
 
 ---
 
-## Purpose
+## 1. Interaction, Sessions and Coaching
 
-This document defines what Project Sentinel must be capable of doing.
-
-It describes **what** the system shall achieve rather than **how** it will be implemented.
-
-Implementation decisions belong within the Architecture documentation.
-
-These requirements should remain stable even as the underlying hardware, AI models and software stack evolve over time.
-
----
-
-## Target Capability Scope
-
-The target capability scope focuses on delivering a capable, local-first AI assistant that supports authorised penetration testing and cybersecurity learning.
-
-The objective is not to automate penetration testing.
-
-The objective is to reduce workflow friction while improving methodology, documentation and learning.
-
-This capability scope does not represent a semantic software version.
-
-Formal software versions such as `v1.0.0` will be defined separately if and when Project Sentinel adopts software release versioning.
+- **REQ-SES-01:** Sentinel shall accept typed natural-language interaction alongside explicit commands for deterministic operations.
+- **REQ-SES-02:** The operator shall be able to define and inspect the current target, scope, objective and methodology phase.
+- **REQ-SES-03:** Sentinel shall maintain structured session state containing observations, hypotheses, decisions, findings, completed actions, outstanding questions and evidence references.
+- **REQ-SES-04:** Sessions shall remain owned by Sentinel, be inspectable and correctable, and support local persistence and resumption across restarts or model changes.
+- **REQ-SES-05:** Sentinel should compare the current session with relevant methodology to identify incomplete steps, neglected evidence and possible tunnel vision.
+- **REQ-SES-06:** Recommendations should explain why a step is relevant and how its result could affect the investigation.
+- **REQ-SES-07:** The operator shall be able to select Guided, Balanced, Challenge or Review coaching intensity.
+- **REQ-SES-08:** Sentinel shall eventually accept dictated input through the same Session Model and control path used by typed interaction.
+- **REQ-SES-09:** The operator shall retain final authority over decisions, state changes and actions.
 
 ---
 
-## Capability 1 — Natural Conversation
+## 2. Knowledge and Research
 
-Project Sentinel shall be capable of:
-
-- holding natural conversations;
-- accepting typed input;
-- supporting voice conversations;
-- maintaining conversational context throughout a working session;
-- producing concise spoken responses where appropriate;
-- producing detailed written responses where appropriate.
-
----
-
-## Capability 2 — Knowledge Retrieval
-
-Project Sentinel shall be capable of retrieving relevant information from approved knowledge sources, including:
-
-- the Obsidian knowledge base;
-- Standard Operating Procedures (SOPs);
-- previous reports;
-- previous machine write-ups;
-- engineering decisions;
-- Project Sentinel documentation;
-- approved offline reference material.
-
-Knowledge should be retrieved according to the operator's current task rather than presented indiscriminately.
-
-Project Sentinel shall distinguish curated knowledge from externally authored reference material.
-
-Approved offline references may be retained in a machine-managed local corpus, and retrieval shall preserve source provenance and freshness information where available.
-
-Comprehensive authoritative documentation may be retained locally, while specialist or community research should be selected deliberately rather than ingested indiscriminately.
+- **REQ-KNW-01:** Sentinel shall retrieve relevant information from approved sources, including the Obsidian vault, methodology, Standard Operating Procedures, laboratory documentation, previous write-ups and approved references.
+- **REQ-KNW-02:** Retrieval shall distinguish operator-curated knowledge, engagement-specific material and externally authored references while preserving source provenance.
+- **REQ-KNW-03:** Engagement-specific knowledge shall remain isolated from unrelated targets and sessions.
+- **REQ-KNW-04:** Durable knowledge shall remain independent of any individual model, provider or runtime.
+- **REQ-KNW-05:** Sentinel may perform controlled, operator-configured periodic searches for official documentation, useful technical articles and changes in recognised methodology.
+- **REQ-KNW-06:** Internet research shall use an explicit, bounded capability and shall not be implied by access to a reasoning model.
+- **REQ-KNW-07:** Discovered material shall retain its source, publisher, retrieval date and publication or update date where available.
+- **REQ-KNW-08:** Externally discovered material shall remain untrusted until reviewed and shall not be silently promoted into the operator-curated knowledge base.
 
 ---
 
-## Capability 3 — Session Awareness
+## 3. Documentation and Evidence
 
-Project Sentinel shall maintain awareness of the current working session.
-
-This includes:
-
-- current training room or engagement;
-- current target;
-- current objective;
-- completed tasks;
-- outstanding tasks;
-- evidence collected;
-- hypotheses under investigation;
-- operator reasoning;
-- pending questions;
-- proposed next actions and their approval state.
-
-The objective is to minimise unnecessary repetition while preserving context throughout extended working sessions.
+- **REQ-DOC-01:** Sentinel shall capture observations, hypotheses, decisions and operator reasoning during an assessment.
+- **REQ-DOC-02:** Captured information shall be timestamped and associated with the correct session and target.
+- **REQ-DOC-03:** Typed and dictated input shall feed the same documentation workflow.
+- **REQ-DOC-04:** Sentinel should progressively assemble draft notes, session summaries and machine write-ups from recorded session history.
+- **REQ-DOC-05:** Sentinel shall organise references to supporting evidence such as command output, scans, screenshots, captured traffic and proof-of-concept material.
+- **REQ-DOC-06:** Documentation shall distinguish recorded evidence, operator hypotheses and model suggestions. Durable changes shall remain reviewable and attributable.
 
 ---
 
-## Capability 4 — Documentation
+## 4. Reasoning, Safety and Execution
 
-Project Sentinel shall assist with documentation as part of the normal workflow.
-
-It should be capable of:
-
-- timestamping observations;
-- recording reasoning;
-- generating draft notes;
-- suggesting screenshots;
-- organising evidence;
-- creating draft machine write-ups;
-- creating session summaries.
-
-Documentation should be treated as an integral part of the workflow rather than a separate activity.
+- **REQ-CTL-01:** Local reasoning shall be the default and preferred mode. Sentinel's core workflow shall remain usable without Frontier when local models provide sufficient guidance.
+- **REQ-CTL-02:** Reasoning providers shall be replaceable and shall not own authoritative state, memory, policy, approval or execution.
+- **REQ-CTL-03:** Sentinel shall select and bound the session and knowledge context supplied to any model.
+- **REQ-CTL-04:** Frontier may be supported as an optional capability, shall be capable of being disabled completely and shall require an explicitly approved minimal context package.
+- **REQ-CTL-05:** Frontier inference shall not implicitly grant internet, vault, laboratory, tool or target access. External data sharing shall remain subject to explicit egress controls.
+- **REQ-CTL-06:** Model output shall be treated as analysis rather than authoritative evidence and shall retain appropriate provenance when stored.
+- **REQ-CTL-07:** Sentinel shall support only authorised activity within an explicitly defined scope.
+- **REQ-CTL-08:** A model may recommend an action but shall not authorise it. Execution shall require policy approval, operator approval where applicable and an explicitly registered capability.
+- **REQ-CTL-09:** Capabilities shall be bounded and deny execution when required context or permission is absent.
+- **REQ-CTL-10:** Significant requests, approvals, actions and results shall be auditable. Failure in an optional component shall degrade capability safely rather than corrupt authoritative state.
 
 ---
 
-## Capability 5 — Lab Awareness
+## 5. Laboratory and Workspace Assistance
 
-Project Sentinel shall be capable of verifying that the laboratory environment is correctly configured.
-
-Examples include:
-
-- VPN status;
-- Kali availability;
-- Proxmox availability;
-- Burp Suite status;
-- SOCKS proxy status;
-- SSHFS mounts;
-- Docker services;
-- Obsidian availability.
-
-Verification should remain read-only unless explicit permission has been granted for corrective actions.
+- **REQ-LAB-01:** Sentinel should inspect approved laboratory state, including relevant VPN, virtualisation, proxy, mount and service availability.
+- **REQ-LAB-02:** Laboratory inspection shall be read-only by default; corrective or state-changing actions shall use the normal policy and approval process.
+- **REQ-LAB-03:** Sentinel may open approved notes, checklists, reports and workspace resources under operator control.
+- **REQ-LAB-04:** Knowledge of the laboratory shall not grant unrestricted control over it.
 
 ---
 
-## Capability 6 — Coaching
+## 6. Extensibility and Portability
 
-Project Sentinel should act as a coach as well as an assistant.
-
-Examples include:
-
-- identifying tunnel vision;
-- encouraging structured methodology;
-- suggesting alternative approaches;
-- asking sanity-check questions;
-- explaining concepts;
-- encouraging reflection;
-- reinforcing good habits;
-- allowing the operator to adjust the level of guidance provided during a session.
-
-The objective is to develop the operator rather than simply solve technical problems.
+- **REQ-EXT-01:** Components shall communicate through explicit interfaces with clearly defined responsibilities.
+- **REQ-EXT-02:** Models, providers, tools and hardware should be replaceable without redesigning the complete system.
+- **REQ-EXT-03:** Durable knowledge, sessions and project records shall remain portable across model and hardware changes.
+- **REQ-EXT-04:** Core control behaviour shall support automated testing through deterministic, fake or simulated components where appropriate.
 
 ---
 
-## Capability 7 — Workspace Assistance
+## Traceability
 
-Project Sentinel should assist in organising the working environment.
+|Requirement group|Primary design documents|Governing decisions|
+|---|---|---|
+|`REQ-SES-01` through `REQ-SES-09`|[[Session Model]], [[Core Components]]|[[ADR-004 — Human-Led, AI-Assisted]], [[ADR-005 — Agent Runtime Independent of Reasoning Model]]|
+|`REQ-KNW-01` through `REQ-KNW-04`|[[Architecture]], [[Core Components]], [[Long-Term Memory and Identity]]|[[ADR-001 — Knowledge First]], [[ADR-007 — Local Reference Corpus and Provenance-Aware Retrieval]]|
+|`REQ-KNW-05` through `REQ-KNW-08`|[[Intelligence Routing and Response Lifecycle]], [[Security Model]]|[[ADR-002 — Local First]], [[ADR-003 — Permission-Driven Execution]], [[ADR-007 — Local Reference Corpus and Provenance-Aware Retrieval]]|
+|`REQ-DOC-01` through `REQ-DOC-06`|[[Session Model]], [[Evidence Architecture]], [[Core Components]]|[[ADR-004 — Human-Led, AI-Assisted]], [[ADR-005 — Agent Runtime Independent of Reasoning Model]]|
+|`REQ-CTL-01` through `REQ-CTL-06`|[[Intelligence Routing and Response Lifecycle]], [[Security Model]]|[[ADR-002 — Local First]], [[ADR-006 — Tiered Intelligence and Controlled Frontier Escalation]]|
+|`REQ-CTL-07` through `REQ-CTL-10`|[[Architecture]], [[Security Model]], [[Core Components]]|[[ADR-003 — Permission-Driven Execution]], [[ADR-004 — Human-Led, AI-Assisted]], [[ADR-005 — Agent Runtime Independent of Reasoning Model]]|
+|`REQ-LAB-01` through `REQ-LAB-04`|[[Deployment Architecture]], [[Security Model]], [[Plugin Architecture]]|[[ADR-002 — Local First]], [[ADR-003 — Permission-Driven Execution]], [[ADR-005 — Agent Runtime Independent of Reasoning Model]]|
+|`REQ-EXT-01` through `REQ-EXT-04`|[[Architecture]], [[Core Components]], [[Plugin Architecture]]|[[ADR-001 — Knowledge First]], [[ADR-002 — Local First]], [[ADR-005 — Agent Runtime Independent of Reasoning Model]]|
 
-Future examples include:
-
-- opening relevant notes;
-- arranging windows;
-- displaying documentation on selected monitors;
-- presenting checklists;
-- displaying previous reports;
-- opening project files.
-
-Workspace management shall remain under operator control.
-
----
-
-## Capability 8 — Knowledge and Memory
-
-Project Sentinel shall maintain multiple forms of knowledge and memory.
-
-These include:
-
-- permanent project knowledge;
-- engineering documentation;
-- Standard Operating Procedures (SOPs);
-- operator preferences;
-- session memory;
-- retrieved contextual knowledge;
-- persistent interaction history;
-- learned behavioural preferences;
-- shared interaction memory;
-- Sentinel's own factual development history.
-
-Project Sentinel shall preserve meaningful continuity across sessions, restarts, model changes and hardware migrations.
-
-Long-term interaction memory shall remain inspectable and correctable by the operator.
-
-Knowledge is a first-class asset.
-
-Language models, tools and implementations may evolve over time, but the accumulated knowledge, memory and continuity of Project Sentinel shall remain durable and independent of any individual model.
-
-Sentinel shall be capable of classifying useful model output into temporary working context, episodic memory and reusable knowledge candidates.
-
-Durable promotion shall retain provenance and shall not treat model-generated claims as authoritative without appropriate support.
-
----
-
-## Capability 9 — Safety
-
-Project Sentinel shall operate according to a permission-driven architecture.
-
-The assistant may:
-
-- observe;
-- analyse;
-- explain;
-- recommend.
-
-Potentially significant actions shall require appropriate policy checks and operator approval where applicable.
-
-Reasoning, planning and execution authority shall remain separable so that the reasoning model can be replaced without redefining Sentinel's policy or control boundaries.
-
-Sentinel shall support local reasoning by default and controlled escalation to approved remote reasoning providers.
-
-Remote inference shall not grant web, laboratory, tool or vault access implicitly.
-
-Context leaving the local trust boundary shall be deliberately selected and subject to data-egress policy.
-
----
-
-## Capability 10 — Extensibility
-
-Project Sentinel shall be designed for long-term growth.
-
-The architecture should support future domains including, but not limited to:
-
-- home lab management;
-- automation;
-- infrastructure;
-- personal knowledge management;
-- future specialist assistants.
-
-Expansion should not require redesigning the core architecture.
-
-The system shall support deterministic, simulated or mock components where useful so that core control behaviour can be developed and tested independently of the final reasoning model or dedicated hardware.
+Traceability identifies where a requirement is principally addressed. It does not imply that every listed requirement is already implemented.
 
 ---
 
 ## Definition of Success
 
-Project Sentinel succeeds when it helps the operator become a more capable penetration tester.
+These requirements support the criteria defined in [[Vision]]: improved methodology, stronger documentation, better continuity, reduced workflow friction and increased operator understanding.
 
-Success is measured by:
-
-- improved methodology;
-- reduced cognitive load;
-- improved documentation;
-- increased consistency;
-- better organisation;
-- greater understanding;
-
-rather than increased automation.
+The system is successful when it helps the operator become more capable without transferring judgement or authority to the AI.
 
 ---
 
-## Out of Scope for the Target Capability
+## Out of Scope
 
-The following are intentionally excluded from the target capability scope:
+Project Sentinel is not intended to provide:
 
-- autonomous penetration testing;
-- autonomous exploitation;
-- unrestricted system access;
-- unrestricted internet access;
-- permanent cloud dependency;
-- replacing operator judgement.
-
-These capabilities are excluded because they conflict with the principles defined in [[Vision]].
-
----
-
-## Relationship to the Project
-
-The [[Vision]] defines the principles that guide Project Sentinel.
-
-This document defines the capabilities required to realise those principles.
-
-The organisation and implementation of those capabilities are described in [[Architecture]].
+- autonomous penetration testing or exploitation;
+- a general-purpose novel exploit-generation engine;
+- unrestricted access to targets, tools, the laboratory, the vault or the internet;
+- silent collection or promotion of external material;
+- permanent dependence on cloud reasoning; or
+- replacement of operator judgement, curiosity or methodological learning.

@@ -20,7 +20,7 @@ A clear execution model was therefore required.
 
 Project Sentinel adopts a **Permission-Driven Execution** model.
 
-The reasoning engine may observe, analyse, retrieve information and recommend actions without restriction.
+The reasoning engine may observe, analyse, retrieve approved information and recommend actions within the active scope and information boundaries.
 
 Any action that changes the state of a system, executes commands, modifies files or interacts with external resources shall require explicit operator approval unless explicitly authorised by an approved policy.
 
@@ -45,26 +45,17 @@ This approach improves transparency, accountability and operational safety whils
 Positive outcomes include:
 
 - clear separation between reasoning and execution;
-    
 - improved operator control;
-    
 - reduced risk of unintended actions;
-    
 - consistent approval workflows;
-    
 - greater trust in automated assistance;
-    
 - simplified auditing of executed actions.
-    
 
 Trade-offs include:
 
 - some workflows require explicit confirmation;
-    
 - automation may be slightly slower than unrestricted execution;
-    
 - approval mechanisms require additional implementation effort.
-    
 
 These trade-offs are considered acceptable because maintaining operator control is a fundamental architectural principle of Project Sentinel.
 
@@ -79,13 +70,9 @@ Allow the reasoning engine to execute commands and perform actions without expli
 Rejected because:
 
 - unintended actions become more difficult to prevent;
-    
 - operator oversight is reduced;
-    
 - accountability becomes less clear;
-    
 - the architecture becomes increasingly dependent on the correctness of the reasoning engine.
-    
 
 Automation should remain an assistant to the operator rather than an autonomous actor.
 
@@ -94,20 +81,16 @@ Automation should remain an assistant to the operator rather than an autonomous 
 ## Related Documents
 
 - [[Vision]]
-    
 - [[Requirements]]
-    
 - [[Architecture]]
-    
 - [[Core Components]]
-    
-- [[ADR-001 Knowledge First]]
-    
-- [[ADR-002 Local First]]
-    
+- [[ADR-001 — Knowledge First]]
+- [[ADR-002 — Local First]]
+
+Related requirements include `REQ-KNW-06`, `REQ-CTL-05`, `REQ-CTL-07` through `REQ-CTL-10` and `REQ-LAB-02` through `REQ-LAB-04`.
 
 ---
 
 ## Principle
 
-> **Reasoning is automatic. Execution is deliberate.**
+> **Reasoning may be automatic. Execution is deliberate.**

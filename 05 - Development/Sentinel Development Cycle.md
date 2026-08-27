@@ -38,6 +38,4 @@ Update the project documentation where the implementation produced meaningful ne
 
 Use what was learned to choose the next smallest useful increment.
 
-Then repeat:
-
-**Design → Document → Implement → Test → Review → Grow**
+The cycle then returns to Design and repeats through Document, Implement, Test, Review and Grow.

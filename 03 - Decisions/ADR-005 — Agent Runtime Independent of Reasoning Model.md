@@ -64,7 +64,7 @@ Trade-offs include:
 - structured model outputs must be validated before use;
 - some logic exists outside the language model rather than being expressed only through prompts.
 
-These trade-offs are considered acceptable because Sentinel is intended to remain modular, permission-driven and human-led.
+These trade-offs are considered acceptable because Sentinel is intended to remain modular, permission-driven and operator controlled.
 
 ---
 
@@ -74,7 +74,7 @@ These trade-offs are considered acceptable because Sentinel is intended to remai
 
 Allow the language model or an agent framework to own planning, tool selection and execution flow directly.
 
-Rejected because it would increase coupling between reasoning and control, make deterministic testing harder and weaken the architectural boundary established by [[ADR-003 Permission-Driven Execution]].
+Rejected because it would increase coupling between reasoning and control, make deterministic testing harder and weaken the architectural boundary established by [[ADR-003 — Permission-Driven Execution]].
 
 ---
 
@@ -84,10 +84,12 @@ Rejected because it would increase coupling between reasoning and control, make 
 - [[Requirements]]
 - [[Architecture]]
 - [[Core Components]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-004 Human-Led, AI-Assisted]]
+- [[ADR-003 — Permission-Driven Execution]]
+- [[ADR-004 — Human-Led, AI-Assisted]]
 - [[Phase 0 - Agent Runtime Prototype]]
 - [[Foundation Release]]
+
+Related requirements include `REQ-CTL-02`, `REQ-CTL-08` through `REQ-CTL-10`, `REQ-EXT-01`, `REQ-EXT-02` and `REQ-EXT-04`.
 
 ---
 

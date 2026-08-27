@@ -1,4 +1,3 @@
-
 ## Purpose
 
 Phase 0 begins implementation of Project Sentinel before the dedicated Sentinel hardware and final local reasoning model are available.
@@ -11,13 +10,13 @@ The phase deliberately uses deterministic or simulated components where appropri
 
 ---
 
-# Phase 0.1 — Minimal Control Loop
+## Phase 0.1 — Minimal Control Loop
 
-## Objective
+### Objective
 
 Build the smallest executable Sentinel runtime that demonstrates the complete control path.
 
-## Included
+### Included
 
 - basic `EngagementState`;
 - structured `ProposedAction`;
@@ -28,7 +27,7 @@ Build the smallest executable Sentinel runtime that demonstrates the complete co
 - recording of completed actions;
 - basic policy tests.
 
-## Control Flow
+### Control Flow
 
 ```text
 Observation
@@ -48,7 +47,7 @@ Simulated Execution
 Updated State
 ```
 
-## Success Criteria
+### Success Criteria
 
 Phase 0.1 is successful when Sentinel can:
 
@@ -61,7 +60,7 @@ Phase 0.1 is successful when Sentinel can:
 7. record the action in engagement state;
 8. pass the initial automated policy tests.
 
-## Outcome
+### Outcome
 
 **Phase 0.1 was verified at prototype level.**
 
@@ -73,15 +72,15 @@ Detailed evidence is recorded in [[Phase 0.1 - Minimal Control Loop Test Record]
 
 ---
 
-# Phase 0.2 — Structured State and Capability Registry
+## Phase 0.2 — Structured State and Capability Registry
 
-## Objective
+### Objective
 
 Replace raw observation matching and ad-hoc simulated execution with structured engagement data and explicitly registered bounded capabilities while preserving the Phase 0 control boundaries.
 
 Phase 0.2 was developed incrementally so that structure was introduced only where the runtime demonstrated a concrete need for it.
 
-## Structured Observation Model
+### Structured Observation Model
 
 Phase 0.2 introduced a structured `Observation` model while keeping the model deliberately small.
 
@@ -98,7 +97,7 @@ Parsing raw operator or tool input remains a separate responsibility so that the
 
 Unknown but non-empty observations can therefore remain useful as description-only observations without Sentinel inventing structure that was not present in the source input.
 
-## Structured Input Boundary
+### Structured Input Boundary
 
 A dedicated observation parser now converts raw operator input into structured `Observation` objects before they enter engagement state.
 
@@ -111,7 +110,7 @@ This establishes a clear separation between:
 
 The deterministic planner now reasons over structured observation fields rather than matching arbitrary raw observation text.
 
-## Capability Registry
+### Capability Registry
 
 Phase 0.2 also replaced ad-hoc runtime execution with explicitly registered bounded capabilities.
 
@@ -132,7 +131,7 @@ Duplicate capability names are rejected.
 
 An action that does not resolve to a registered capability cannot execute.
 
-## Phase 0.2 Control Flow
+### Phase 0.2 Control Flow
 
 ```text
 Raw Operator Input
@@ -176,7 +175,7 @@ An operator-declined action is not executed or recorded as completed.
 
 An action without a matching registered capability is unavailable and is not executed or recorded as completed.
 
-## Phase 0.2 Verification
+### Phase 0.2 Verification
 
 The final Phase 0.2 regression suite passes:
 
@@ -209,7 +208,7 @@ The primary approval, decline, policy-denial and registered-capability execution
 
 Detailed evidence is recorded in [[Phase 0.2 - Structured State and Capability Registry Test Record]].
 
-## Outcome
+### Outcome
 
 **Phase 0.2 is verified complete at prototype level.**
 
@@ -219,11 +218,11 @@ The Agent Runtime remains independent of a reasoning model, and neither the dete
 
 ---
 
-# Phase 0 Completion
+## Phase 0 Completion
 
 Phase 0 is complete when Sentinel's control architecture is sufficiently stable and testable to introduce the first real reasoning-model provider without giving that model ownership of policy or execution.
 
-## Completion Review — 21st August 2026
+### Completion Review — 21st August 2026
 
 Phase 0 was reviewed against its original purpose, success criteria, control architecture and current implementation.
 
@@ -254,7 +253,7 @@ Several capabilities remain deliberately deferred, including real security-tool 
 
 These are future architectural capabilities rather than missing Phase 0 requirements.
 
-## Phase 0 Outcome
+### Phase 0 Outcome
 
 **Phase 0 — Agent Runtime Prototype: COMPLETE at prototype level.**
 
@@ -270,14 +269,18 @@ Development can therefore continue into [[Foundation Release]], where local reas
 
 ---
 
-# Related Documents
+## Requirements Traceability
+
+Phase 0 primarily established the control foundations for `REQ-CTL-07` through `REQ-CTL-10`, `REQ-EXT-01`, `REQ-EXT-02` and `REQ-EXT-04`.
+
+## Related Documents
 
 - [[Architecture]]
 - [[Core Components]]
 - [[Requirements]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-004 Human-Led, AI-Assisted]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+- [[ADR-003 — Permission-Driven Execution]]
+- [[ADR-004 — Human-Led, AI-Assisted]]
+- [[ADR-005 — Agent Runtime Independent of Reasoning Model]]
 - [[Foundation Release]]
 - [[Development Log]]
 - [[Phase 0.1 - Minimal Control Loop Test Record]]

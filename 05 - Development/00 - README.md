@@ -1,5 +1,3 @@
-# Development
-
 ## Purpose
 
 This section records meaningful events encountered while building Project Sentinel.
@@ -17,7 +15,7 @@ Minor implementation activity should remain in Git history rather than being dup
 
 ---
 
-# Documentation Boundaries
+## Documentation Boundaries
 
 - **Vision** explains why Project Sentinel exists.
 - **Requirements** define what Sentinel must do.
@@ -31,7 +29,7 @@ A development-log entry should be promoted to the appropriate permanent document
 
 ---
 
-# Naming
+## Naming
 
 The following naming is used throughout development:
 
@@ -44,7 +42,8 @@ Development phases such as Phase 0 describe stages in the evolution of the same 
 
 ---
 
-# Current Records
+## Current Records
 
 - [[Development Log]]
 - [[Phase 0.1 - Minimal Control Loop Test Record]]
+- [[Phase 0.2 - Structured State and Capability Registry Test Record]]

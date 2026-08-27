@@ -1,4 +1,3 @@
-# Deployment Architecture
 
 > **Status:** Planned
 
@@ -8,8 +7,12 @@ This document will define how Project Sentinel's components are distributed acro
 
 Detailed design is deliberately deferred until the relevant development phase.
 
+## Requirements Traceability
+
+This planned architecture primarily supports `REQ-LAB-01` through `REQ-LAB-04`, `REQ-EXT-02` and `REQ-EXT-03`.
+
 ## Related Documents
 
 - [[Architecture]]
 - [[Core Components]]
-- [[ADR-002 Local First]]
+- [[ADR-002 — Local First]]

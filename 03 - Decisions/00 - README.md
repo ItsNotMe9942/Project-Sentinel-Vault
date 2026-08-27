@@ -14,46 +14,41 @@ As Project Sentinel evolves, implementation details may change. Hardware may be 
 
 ---
 
-# Principles
+## Principles
 
 Each ADR should:
 
 - describe one decision only;
-    
 - explain why the decision was made;
-    
 - record any significant alternatives that were considered;
-    
 - describe the consequences of adopting the decision;
-    
 - remain immutable once accepted.
-    
 
 If a future decision replaces an earlier one, a new ADR should be created rather than rewriting history.
 
 ---
 
-# Naming Convention
+## Naming Convention
 
 Architecture Decision Records should follow a simple sequential naming convention.
 
 Examples:
 
 ```text
-ADR-001 Knowledge First
-ADR-002 Local First
-ADR-003 Permission-Driven Execution
-ADR-004 Human-Led, AI-Assisted
-ADR-005 Agent Runtime Independent of Reasoning Model
-ADR-006 Tiered Intelligence and Controlled Frontier Escalation
-ADR-007 Local Reference Corpus and Provenance-Aware Retrieval
+ADR-001 — Knowledge First
+ADR-002 — Local First
+ADR-003 — Permission-Driven Execution
+ADR-004 — Human-Led, AI-Assisted
+ADR-005 — Agent Runtime Independent of Reasoning Model
+ADR-006 — Tiered Intelligence and Controlled Frontier Escalation
+ADR-007 — Local Reference Corpus and Provenance-Aware Retrieval
 ```
 
 The numbering reflects the order in which decisions were accepted rather than their importance.
 
 ---
 
-# Relationship to the Project
+## Relationship to the Project
 
 The [[Architecture]] document describes how Project Sentinel is organised.
 

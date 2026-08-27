@@ -6,464 +6,131 @@
 
 ## Purpose
 
-The Session Model defines Sentinel's operator-facing working context.
+The Session Model defines Sentinel's operator-facing working context. It allows the CLI, future voice input and any later interface to work with the same authoritative session rather than maintaining separate copies of engagement state.
 
-It provides a stable boundary between human interaction and the underlying engagement state so that terminal, voice and future interfaces can work with the same session model rather than owning separate copies of state.
-
-The session is owned by Sentinel.
-
-A reasoning model may receive a selected read-only snapshot of session state, but it does not own or directly mutate authoritative session state.
-
----
+Sentinel owns the session. A reasoning model may receive a selected, read-only snapshot, but it does not own or directly mutate the underlying state.
 
 ## Current Implementation
 
-The first implementation is provided by:
+`SentinelSession` is the current session boundary. It adds the operator's objective and wraps the Phase 0 `EngagementState`, preserving the already-tested control model rather than redesigning it prematurely.
 
-```
-SentinelSession
-```
+|Field|Current purpose|Implementation state|
+|---|---|---|
+|Target|Identifies the active engagement or learning target|Implemented|
+|Objective|Records what the operator is trying to achieve|Implemented|
+|Phase|Records the current methodology phase|Implemented|
+|Observations|Stores structured or free-form information deliberately recorded by the operator|Implemented|
+|Findings|Represents meaningful conclusions|Exposed through session status; dedicated workflow planned|
+|Completed actions|Records actions completed through the Agent Runtime|Implemented in the Phase 0 control path|
+|Evidence|Stores references to supporting artefacts|Basic state exists; richer workflow planned|
+|Scope|Defines authorised boundaries beyond the target value|Planned|
+|Hypotheses, decisions and questions|Preserves the operator's developing reasoning|Planned|
 
-`SentinelSession` wraps the existing Phase 0 `EngagementState`.
+Objective and phase remain separate. An objective describes what the operator wants to achieve, while the phase describes where the work currently sits within the methodology.
 
-The current shape is:
+## Observations
 
-```
-SentinelSession
-├── objective
-│
-└── EngagementState
-    ├── target
-    ├── phase
-    ├── observations
-    ├── findings
-    ├── actions_completed
-    └── evidence
-```
+The current Observation Parser recognises simple service observations such as:
 
-The separation is deliberate.
-
-The Phase 0 `EngagementState` was already verified as part of the control architecture.
-
-Foundation development required a broader operator-level `objective`, but this did not justify immediately changing the proven Phase 0 state model.
-
-If future use demonstrates that objectives belong permanently inside durable engagement state, that promotion can be made deliberately and regression-tested.
-
----
-
-## Session Fields
-
-### Target
-
-The current engagement or learning target.
-
-Example:
-
-```
-10.10.10.10
-```
-
-Setting a target is an explicit state-changing operation.
-
----
-
-### Objective
-
-Describes what the operator is currently trying to achieve.
-
-Examples:
-
-```
-web enumeration
-Linux privilege escalation
-review the lab architecture
-```
-
-An objective is different from methodology phase.
-
----
-
-### Phase
-
-Describes where the operator currently is within the workflow.
-
-Examples:
-
-```
-enumeration
-initial access
-privilege escalation
-post-exploitation
-reporting
-```
-
-Objective and phase remain separate because the same objective may span several phases and the same phase may support different objectives.
-
----
-
-### Observations
-
-Observations represent information deliberately recorded into engagement state.
-
-They may be structured:
-
-```
+```text
 80/tcp open http
 ```
 
-or preserved as free-form operator observations:
+Non-empty text that does not match that structure is retained without inventing unsupported fields. For example:
 
+```text
+The HTTP service redirects unauthenticated requests to /login
 ```
-The login page appears to be custom-built
-```
 
-The existing Observation Parser remains responsible for recognising simple structured service observations.
+This preserves useful operator knowledge while distinguishing a recorded observation from a model-generated inference.
 
-Unknown but non-empty observations are preserved without inventing unsupported structure.
+## Read-Only Session Status
 
----
+Interfaces and reasoning services receive a frozen `SessionStatus` snapshot rather than the mutable state container. Mutable state lists are represented as tuples in that snapshot.
 
-### Findings
-
-Findings represent meaningful conclusions identified during an engagement.
-
-The current Session Model exposes existing findings from `EngagementState`, but no dedicated Foundation CLI command for creating findings has yet been implemented.
-
-This remains future workflow work.
-
----
-
-### Completed Actions
-
-Completed actions represent actions Sentinel has recorded as successfully completed through the existing Agent Runtime.
-
-The session can expose this information to reasoning without giving the model authority to mark actions complete.
-
----
-
-### Evidence
-
-Evidence references represent artefacts associated with the engagement.
-
-The current session exposes the existing evidence collection in `EngagementState`.
-
-Richer Evidence Manager behaviour remains future work.
-
----
-
-## SessionStatus
-
-Interfaces and reasoning components should not receive mutable state containers unnecessarily.
-
-The current session therefore exposes a frozen `SessionStatus` snapshot containing:
-
-- target;
-
-- objective;
-
-- phase;
-
-- observations;
-
-- findings;
-
-- completed actions;
-
-- evidence.
-
-
-Mutable lists from `EngagementState` are represented as tuples in the snapshot.
-
-This establishes the rule:
+This establishes a clear rule:
 
 > **Interfaces may inspect session state without owning session state.**
 
----
+The current snapshot contains the target, objective, phase, observations, findings, completed actions and evidence references.
 
-## Explicit State Mutation
+## Explicit State Changes
 
-The current CLI uses explicit slash commands for authoritative session changes.
+Authoritative changes currently require explicit commands:
 
-Examples:
-
-```
+```text
 /target 10.10.10.10
-/objective web enumeration
+/objective enumerate exposed services
 /phase enumeration
 /observe 80/tcp open http
 ```
 
-Ordinary natural-language conversation does not silently mutate session state.
+Ordinary language is treated as a reasoning request and does not silently modify the session. A future model may help interpret a proposed change, but Sentinel must validate it and request confirmation where appropriate before mutating authoritative state.
 
-For example:
+## Session-Aware Reasoning and Retrieval
 
-```
-I wonder if the web service is the most interesting route.
-```
+For each reasoning request, the Reasoning Service obtains the current `SessionStatus`. The model-facing request keeps four information classes visibly separate:
 
-is a reasoning request, not automatically a confirmed observation.
+- the operator's question;
+- current session state;
+- retrieved knowledge and its source paths; and
+- unresolved vault links.
 
-This distinction is important because natural-language interpretation is probabilistic while engagement state should remain deliberate and inspectable.
+The Context Manager also uses the session to determine retrieval intent, exclude unrelated engagements and rank eligible knowledge. Session state therefore helps select context without giving the model control over retrieval boundaries.
 
----
+## Persistence and Resumption
 
-## Future Natural-Language State Changes
+Sessions currently exist only for the lifetime of the running process. Closing Sentinel loses the active session.
 
-Future models may assist with proposed state updates.
+Persistent local session continuity is the principal outstanding Foundation requirement. It should be implemented behind the session boundary through a `SessionStore`, not directly inside the CLI.
 
-The preferred pattern is:
+The first persistence increment should support:
 
-```
-Operator language
-      ↓
-Interpretation
-      ↓
-Proposed state change
-      ↓
-Sentinel validation
-      ↓
-Operator confirmation where appropriate
-      ↓
-Session mutation
-```
+- saving the complete supported session state locally;
+- restoring a saved session;
+- identifying and selecting sessions safely;
+- preserving timestamps and target separation;
+- detecting invalid or incompatible stored data;
+- allowing operator inspection and correction; and
+- remaining independent of the active model and interface.
 
-The model should not be granted direct write access to authoritative state merely because it can interpret natural language.
+The storage format should be chosen during implementation and documented once its practical requirements are understood.
 
----
+## Dictation and Documentation
 
-## Session and Reasoning
+Future dictated input should enter the same Session Model as typed input. Voice is intended primarily to capture observations and reasoning without forcing the operator to interrupt technical work.
 
-The current `ReasoningService` receives a `SentinelSession`.
+Raw dictation must remain distinguishable from interpreted or model-generated content. A tentative statement must not become a confirmed observation merely because a model can classify it.
 
-For each reasoning request it obtains a read-only `SessionStatus` snapshot.
+Timestamping, progressive write-up generation and evidence workflows should consume structured session history rather than create a separate voice-specific record.
 
-Model-facing session context currently includes:
+## Authority Rules
 
-```
-CURRENT SESSION
+- Sentinel owns authoritative session state.
+- Interfaces receive controlled methods and snapshots.
+- Models receive only selected context.
+- Natural-language interpretation may propose, but not silently apply, a change.
+- Completed actions are recorded only through the control path.
+- Engagement data must remain isolated from unrelated sessions and targets.
+- Persistence failure must not corrupt the active or previously saved session.
 
-Target:
-Objective:
-Phase:
+## Verification
 
-Observations:
-Findings:
-Completed actions:
-Evidence:
-```
+The dedicated session suite currently passes **11/11 tests**. Additional CLI and Reasoning Service tests confirm that state commands update the live session, the same session reaches the reasoning path and snapshots do not expose mutable state lists.
 
-This session information is clearly separated from:
+The complete current regression baseline is maintained in the software README and [[Development Log]].
 
-```
-RETRIEVED KNOWLEDGE
-```
+## Requirements Traceability
 
-so a model can distinguish current operator state from durable knowledge retrieved from the vault.
+The Session Model primarily addresses `REQ-SES-01` through `REQ-SES-09`, `REQ-DOC-01` through `REQ-DOC-04`, `REQ-CTL-02`, `REQ-CTL-03` and `REQ-CTL-09`.
 
----
-
-## Session and Interfaces
-
-The session layer exists specifically so operator interfaces remain replaceable.
-
-Current:
-
-```
-CLI
-  ↓
-SentinelSession
-```
-
-Accepted future direction:
-
-```
-CLI ───────┐
-           │
-Voice ─────┼──> SentinelSession
-           │
-GUI ───────┘
-```
-
-Voice should therefore become another input interface into the same session/workflow architecture rather than creating a second state system.
-
----
-
-## Voice and Real-Time Reasoning Capture
-
-A major future use case is capturing the operator's thought process while an assessment is happening.
-
-The aim is not merely to provide voice commands.
-
-The aim is to preserve reasoning that would otherwise have to be reconstructed retrospectively during a write-up.
-
-Future spoken material may be classified separately as:
-
-- confirmed observation;
-
-- hypothesis;
-
-- operator note;
-
-- decision;
-
-- question;
-
-- documentation candidate.
-
-
-The raw transcript should remain distinguishable from model-derived interpretation.
-
-A speculative statement such as:
-
-```
-I think this might be a cron job, but I'm not sure.
-```
-
-must not silently become:
-
-```
-Confirmed observation: cron job exists.
-```
-
-This distinction will become important when voice/session capture is implemented.
-
----
-
-## Persistence
-
-The current session is in-memory only.
-
-Closing Sentinel loses the current session.
-
-This is intentional for the first usable CLI.
-
-Future persistence should support:
-
-- saving sessions;
-
-- loading previous sessions;
-
-- selecting an active engagement;
-
-- automatic resumption of the last active engagement where appropriate;
-
-- durable timestamps;
-
-- session history;
-
-- operator-inspectable corrections.
-
-
-Persistence should be introduced behind the session boundary rather than implemented directly by the CLI.
-
-A likely future shape is:
-
-```
-SentinelSession
-      ↓
-SessionStore
-      ├── save
-      ├── load
-      └── resume
-```
-
-The persistence format remains undecided.
-
----
-
-## Model Authority
-
-The Session Model preserves a strict rule:
-
-> **Sentinel owns session state. Models reason over selected session context.**
-
-A model may eventually recommend or propose a change.
-
-It does not directly gain the authority to mutate:
-
-- target;
-
-- objective;
-
-- phase;
-
-- observations;
-
-- findings;
-
-- completed actions;
-
-- evidence.
-
-
-This preserves the Phase 0 principle that reasoning and authority are separate.
-
----
-
-## Current Verification
-
-The dedicated session suite currently passes:
-
-> **PASS — 11/11 automated tests**
-
-Additional CLI and Reasoning Service tests verify that:
-
-- CLI state commands update the live session;
-
-- the same session instance is shared with the Reasoning Service;
-
-- target, objective, phase and observations reach the model-facing prompt;
-
-- status snapshots do not expose mutable engagement-state lists.
-
-
-The complete Sentinel regression baseline is:
-
-> **PASS — 137/137 automated tests**
-
----
-
-## Next Session Work
-
-The next meaningful Session Model improvements should be driven by actual use rather than speculative completeness.
-
-Likely areas include:
-
-- persistent session storage;
-
-- explicit session start/select/resume behaviour;
-
-- hypotheses;
-
-- decisions;
-
-- questions;
-
-- operator reasoning;
-
-- documentation candidates;
-
-- richer findings and evidence workflows;
-
-- timestamps;
-
-- relationship between session records and durable engagement notes.
-
-
-The model should remain replaceable throughout these changes.
-
----
+Persistent saving and resumption will complete the outstanding Foundation work associated with `REQ-SES-04`.
 
 ## Related Documents
 
-- [[Architecture]]
-
-- [[Core Components]]
-
-- [[Foundation Release]]
-
 - [[Requirements]]
-
-- [[ADR-004 Human-Led, AI-Assisted]]
-
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+- [[Architecture]]
+- [[Core Components]]
+- [[Foundation Release]]
+- [[ADR-004 — Human-Led, AI-Assisted]]
+- [[ADR-005 — Agent Runtime Independent of Reasoning Model]]

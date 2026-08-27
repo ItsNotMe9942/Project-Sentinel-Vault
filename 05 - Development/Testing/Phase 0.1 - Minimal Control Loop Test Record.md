@@ -6,7 +6,7 @@ This record captures test evidence and implementation limitations. Routine sourc
 
 ---
 
-## Test Session — 2026-08-16
+## Test Session — 16th August 2026
 
 ### Scope
 
@@ -66,7 +66,7 @@ This limitation was retained for follow-up rather than treated as a Phase 0.1 ar
 
 ---
 
-## Test Session — 2026-08-17
+## Test Session — 17th August 2026
 
 ### Scope
 
@@ -123,7 +123,7 @@ Verified:
 
 ### Regression Result
 
-The repeated `enumerate_http` recommendation identified on 2026-08-16 is **resolved and regression-tested**.
+The repeated `enumerate_http` recommendation identified on 16th August 2026 is **resolved and regression-tested**.
 
 The planner remains intentionally simple and rule-based. It does not yet model richer relationships between observations, findings, evidence and completed actions; that remains part of Phase 0.2 structured-state work.
 
@@ -144,6 +144,6 @@ Phase 0 as a whole remains in progress.
 - [[Phase 0 - Agent Runtime Prototype]]
 - [[Development Log]]
 - [[Core Components]]
-- [[ADR-003 Permission-Driven Execution]]
-- [[ADR-004 Human-Led, AI-Assisted]]
-- [[ADR-005 Agent Runtime Independent of Reasoning Model]]
+- [[ADR-003 — Permission-Driven Execution]]
+- [[ADR-004 — Human-Led, AI-Assisted]]
+- [[ADR-005 — Agent Runtime Independent of Reasoning Model]]

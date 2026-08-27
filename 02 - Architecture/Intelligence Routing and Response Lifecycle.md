@@ -1,195 +1,108 @@
+
+> **Status:** Planned architecture; Model Gateway and one local provider implemented
+
 ## Purpose
 
-This document defines how Sentinel selects reasoning capability, prepares controlled Frontier requests and processes model responses into working context, episodic memory and reusable knowledge candidates.
+This document defines how Sentinel may select a reasoning provider, control any external data sharing and process model responses without transferring ownership of state, memory or execution to the model.
 
-It complements [[Architecture]], [[Core Components]] and [[Long-Term Memory and Identity]].
+The current software has a provider-independent Model Gateway and one local `llama.cpp` provider. Automatic tier routing, Frontier integration, response classification and memory promotion are not yet implemented.
 
----
+## Logical Reasoning Roles
 
-# Intelligence Tiers
+Sentinel may eventually support up to three logical roles:
 
-Sentinel exposes three logical tiers through the Model Gateway:
-
-| Tier | Default Role | Data Location |
+|Role|Intended use|Location|
 |---|---|---|
-| Local Fast | Routine conversation, retrieval support, summarisation and low-complexity reasoning | Local |
-| Local Reasoning | Deeper analysis, planning and difficult reasoning | Local |
-| Frontier | Exceptional independent review when stronger hosted reasoning is justified | Approved remote provider |
+|Local Fast|Routine interaction, retrieval support and summarisation|Operator-controlled hardware|
+|Local Reasoning|Tasks that benefit from stronger local analysis|Operator-controlled hardware|
+|Frontier|Exceptional independent analysis when remote reasoning is justified and approved|Approved external provider|
 
-The tiers are roles, not permanent model selections.
+These are optional roles, not mandatory stages. One local model may fulfil both local roles, and Frontier may be absent or disabled completely.
 
----
+The preferred outcome is for local reasoning to meet Sentinel's ordinary needs. The system does not require Frontier merely because a hosted model could produce a more sophisticated response.
 
-# Routing Principle
+## Routing Rules
 
-Sentinel should use the least externally dependent tier that can reasonably satisfy the task.
+Any future router should use the least externally dependent provider that can reasonably satisfy the task.
 
-A typical path is:
+Routing decisions should consider:
 
-```text
-Operator request
-      │
-      ▼
-Local Fast
-      │
-      ├── sufficient ──► response
-      │
-      ▼
-Local Reasoning
-      │
-      ├── sufficient ──► response
-      │
-      ▼
-Frontier candidate
-      │
-      ▼
-Policy + data-egress check
-      │
-      ▼
-Approved Frontier request
-```
+- the operator's explicit provider choice;
+- task complexity and required context;
+- whether local output is sufficient for Sentinel's practical role;
+- sensitivity and size of the proposed context;
+- provider availability and failure state;
+- data-egress policy; and
+- whether explicit operator approval is required.
 
-Automatic routing must not bypass operator or policy controls for external data sharing.
+Automatic assessment of local confidence may inform a recommendation, but it must not silently authorise external data transfer. Failure of an optional provider should degrade capability safely rather than corrupt state or force escalation.
 
----
+## Frontier Context Package
 
-# Frontier Context Package
+If Frontier is implemented and approved, Sentinel should send a deliberately assembled minimal package rather than grant direct system access.
 
-Frontier receives a bounded context package rather than direct access to Sentinel.
-
-A package should contain only what is required for the reasoning task and should distinguish:
+A package may contain:
 
 ```text
-objective:
-scope_summary:
-evidence:
-actions_performed:
-relevant_knowledge:
-local_analysis:
-local_confidence:
-unresolved_questions:
-frontier_task:
-data_handling_constraints:
+objective
+scope summary
+selected evidence
+relevant knowledge excerpts
+local analysis marked as unverified
+unresolved questions
+the specific Frontier task
+data-handling constraints
 ```
 
-`local_analysis` is explicitly unverified. Frontier should be asked to challenge it and identify alternatives using the supplied evidence.
+Credentials, unnecessary target information, private notes and restricted evidence remain local unless policy and the operator explicitly approve their inclusion.
 
-Credentials, sensitive evidence or other restricted data should remain local unless policy and the operator explicitly permit their inclusion.
+## Frontier Trust Boundary
 
----
+Frontier inference is not internet research and does not imply access to any other Sentinel capability.
 
-# Frontier Trust Boundary
+By default, a Frontier provider would receive only the approved context package and permission to reason over it. It would receive no direct access to:
 
-Frontier inference is not equivalent to internet research.
+- the Obsidian vault or Reference Corpus;
+- the wider internet;
+- laboratory systems;
+- local files or credentials;
+- security tools or assessment targets; or
+- Sentinel's policy, approval or capability systems.
 
-By default Frontier receives:
+Controlled external research is a separate bounded capability with its own provenance, freshness and review requirements.
 
-- the approved context package;
-- permission to reason over that package;
-- no direct vault access;
-- no laboratory access;
-- no Sentinel tool access;
-- no implicit web search or external research permission.
+## Response Lifecycle
 
-Any future external research capability is a separate capability and policy decision.
+Every model response returns to Sentinel before it can affect durable state or executable behaviour.
 
----
+A future Response Processor may classify useful material as:
 
-# Response Lifecycle
+- **working context**, which remains temporary;
+- **episodic-memory candidate**, which may preserve an important session event or lesson;
+- **reusable-knowledge candidate**, which requires provenance and deliberate promotion;
+- **proposed state change**, which requires Sentinel validation and confirmation where appropriate;
+- **proposed action**, which must enter the Agent Runtime, policy and approval path; or
+- **discarded material**, which is irrelevant, duplicated or unsupported.
 
-All model responses return to Sentinel before affecting persistent state.
+Model output does not become evidence or accepted knowledge merely because it was generated by a stronger provider.
 
-```text
-Model response
-      │
-      ▼
-Response Processor
-      │
-      ├── Working context
-      ├── Episodic-memory candidate
-      ├── Reusable-knowledge candidate
-      ├── Proposed action ──► Agent Runtime / Policy
-      └── Discard
-```
+## Operator Control
 
-## Working Context
+The operator may request a particular local role, require that a task remain local, approve or reject a Frontier request, prohibit retention or ask that useful material be considered for memory or knowledge promotion.
 
-Information useful to the current task but not expected to remain valuable after the session.
+These preferences remain subject to scope, safety and data-handling policy. An instruction to use a provider does not grant that provider additional system access.
 
-## Episodic Memory
+## Requirements Traceability
 
-Meaningful records of what happened, including important hypotheses, decisions, outcomes and lessons from a session.
+This planned architecture primarily addresses `REQ-CTL-01` through `REQ-CTL-06`, `REQ-CTL-10`, `REQ-KNW-05` through `REQ-KNW-08` and `REQ-EXT-02`.
 
-## Reusable Knowledge Candidate
+## Related Documents
 
-A potentially durable insight that may remain useful beyond the current engagement.
-
-A knowledge candidate should retain:
-
-- the originating model or source;
-- source session or evidence references;
-- whether the claim is observed, inferred or externally proposed;
-- confidence or support status where useful;
-- links to related existing knowledge.
-
-Before creating a new vault note, Sentinel should search for an appropriate existing note and prefer updating or linking rather than duplicating knowledge.
-
-## Discard
-
-Material that is transient, duplicated, unsupported, irrelevant or otherwise not worth retaining.
-
----
-
-# Promotion Principle
-
-Model output is not authoritative knowledge merely because a strong model produced it.
-
-A useful lifecycle is:
-
-```text
-Model claim
-    │
-    ▼
-Knowledge candidate
-    │
-    ▼
-Evidence / operator / repeated support
-    │
-    ▼
-Supported reusable knowledge
-    │
-    ▼
-Vault promotion or existing-note update
-```
-
-The practical test remains:
-
-> **Would this still be useful six months from now?**
-
-If not, keep it in session or episodic memory rather than the reusable knowledge base.
-
----
-
-# Operator Overrides
-
-The operator may explicitly override automatic routing or retention, including instructions equivalent to:
-
-- keep this local;
-- use Local Reasoning;
-- use Frontier;
-- do not retain this;
-- remember this interaction;
-- promote this as reusable knowledge;
-- keep this specific to the current machine.
-
-Operator instructions remain subject to safety, scope and data-handling policy.
-
----
-
-# Relationship to the Project
-
-The decision to adopt this model is recorded in [[ADR-006 Tiered Intelligence and Controlled Frontier Escalation]].
-
-Memory behaviour is defined further in [[Long-Term Memory and Identity]].
-
-Component ownership is defined in [[Core Components]].
+- [[Requirements]]
+- [[Architecture]]
+- [[Core Components]]
+- [[Long-Term Memory and Identity]]
+- [[ADR-002 — Local First]]
+- [[ADR-003 — Permission-Driven Execution]]
+- [[ADR-005 — Agent Runtime Independent of Reasoning Model]]
+- [[ADR-006 — Tiered Intelligence and Controlled Frontier Escalation]]
